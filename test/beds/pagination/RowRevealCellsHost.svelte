@@ -24,7 +24,7 @@
     variant="dark"
     {...rowRevealSteps({
       reveal,
-      setRowCount: (count) => (rowCount = count),
+      setRowCount: (count) => { rowCount = count; },
     })}
   />
 {/if}

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import * as m from '#lib/features/i18n/messages.ts';
   import {
     type UserNavKey,
@@ -13,7 +12,7 @@
   {#each userNavItems as item (item.key)}
     <a
       class="profile-tab"
-      href={resolve(item.route)}
+      href={item.route}
       aria-current={item.key === selected ? 'page' : undefined}
     >
       {item.label()}

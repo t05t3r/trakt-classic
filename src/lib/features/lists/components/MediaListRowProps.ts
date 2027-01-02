@@ -1,4 +1,4 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import type { ProgressListFilter } from '#lib/features/lists/ProgressListFilter.ts';
 import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
 import type { Snippet } from 'svelte';
@@ -21,11 +21,11 @@ export type MediaListRowProps = {
       user: ListOwnerProps['user'];
     };
   // Links the name and the fan, and offers Share.
-  href?: Pathname;
+  href?: ResolvedPathname;
   // Offered once the list is known to hold items.
   progress?: ProgressListFilter;
   // Links the owner's avatar; without it the avatar renders plain.
-  avatarHref?: Pathname;
+  avatarHref?: ResolvedPathname;
   // After the row's own tags.
   tags?: Snippet;
   // Badged over the poster fan.

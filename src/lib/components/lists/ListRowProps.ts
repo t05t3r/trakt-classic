@@ -1,10 +1,10 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import type { Snippet } from 'svelte';
 
 export type ListRowProps = {
   name: string;
   // Links the name and the poster fan; without it both render plain.
-  href?: Pathname;
+  href?: ResolvedPathname;
   // At the title row's end.
   tags?: Snippet;
   // The owner's line, under the title row.

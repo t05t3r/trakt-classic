@@ -1,11 +1,11 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import type { ProgressListFilter } from '#lib/features/lists/ProgressListFilter.ts';
 import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
 import { toPersonalListRef } from '#lib/requests/toPersonalListRef.ts';
 import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 
 export type ListLinks = Readonly<{
-  href: Pathname;
+  href: ResolvedPathname;
   progress: ProgressListFilter;
 }>;
 

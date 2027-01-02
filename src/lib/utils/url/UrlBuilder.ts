@@ -119,7 +119,7 @@ function discoverPath(view: DiscoverView): DiscoverPath {
   return `/${view.type}s/${view.kind}`;
 }
 
-// Keeps the path literal in the type, as SvelteKit's resolve() requires.
+// Keeps the path literal in the type, as a link's typed href needs.
 function withSearch<Path extends string>(
   path: Path,
   params: Record<string, string | Nil>,

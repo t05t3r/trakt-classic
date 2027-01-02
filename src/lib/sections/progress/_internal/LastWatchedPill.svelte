@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import RelativeDate from '#lib/components/stats/RelativeDate.svelte';
   import * as m from '#lib/features/i18n/messages.ts';
   import type { EpisodeEntry } from '#lib/requests/models/EpisodeEntry.ts';
@@ -30,9 +29,7 @@
   {const name = $derived(episodeName(lastEpisode))}
   <a
     class="trakt-last-watched-pill"
-    href={resolve(
-      UrlBuilder.episode(row.show.slug, lastEpisode.season, lastEpisode.number),
-    )}
+    href={UrlBuilder.episode(row.show.slug, lastEpisode.season, lastEpisode.number)}
   >
     <IconHistory class="last-watched-glyph" aria-hidden="true" />
     <span class="pill-text">

@@ -6,7 +6,6 @@ import { posterGridCells } from '#test/beds/media/posterGridCells.ts';
 import { countStat } from '#test/beds/stats/countStat.ts';
 import { queryCountStat } from '#test/beds/stats/queryCountStat.ts';
 import { beforeNavigate, goto } from '$app/navigation';
-import { resolve } from '$app/paths';
 import NavigationProvider from '#lib/features/navigation/NavigationProvider.svelte';
 import { usePageParam } from '#lib/features/view-params/stores/usePageParam.ts';
 import { useViewParam } from '#lib/features/view-params/stores/useViewParam.ts';
@@ -977,7 +976,7 @@ describe('section: HistoryPage', () => {
       const navigation = startNavigation('popstate');
 
       // The URL moves while the navigation is in flight, as SvelteKit's does.
-      await goto(resolve(`${HISTORY_PATH}/shows?page=4`));
+      await goto(`${HISTORY_PATH}/shows?page=4`);
       await waitForLateRequests();
       const beforeLanding = vi.mocked(goto).mock.calls.length;
       navigation.land();

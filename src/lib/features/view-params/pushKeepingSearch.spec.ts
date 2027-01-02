@@ -24,6 +24,27 @@ describe('util: pushKeepingSearch', () => {
     );
   });
 
+  it.each([
+    { landed: `${HISTORY_PATH}/movies?genres=drama`, scrolls: [[0, 0]] },
+    { landed: '/users/someone/history/movies?genres=drama', scrolls: [[0, 0]] },
+    { landed: `${HISTORY_PATH}/shows?genres=drama`, scrolls: [] },
+    { landed: '/dashboard', scrolls: [] },
+  ])(
+    'should scroll $scrolls.length times when the push ends on $landed',
+    async ({ landed, scrolls }) => {
+      openAt(`${HISTORY_PATH}?genres=drama`);
+      vi.mocked(goto).mockImplementationOnce(async () => {
+        await Promise.resolve();
+        expect(window.scrollTo).not.toHaveBeenCalled();
+        openAt(landed);
+      });
+
+      await pushKeepingSearch(`${HISTORY_PATH}/movies`);
+
+      expect(vi.mocked(window.scrollTo).mock.calls).toEqual(scrolls);
+    },
+  );
+
   it('should drop the page and keep the rest', async () => {
     openAt(`${HISTORY_PATH}?page=3&genres=drama`);
 

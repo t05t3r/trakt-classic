@@ -1,4 +1,4 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import type { Snippet } from 'svelte';
 
 export type InfoSection = {
@@ -6,8 +6,8 @@ export type InfoSection = {
   label: string;
   count?: number;
   // Where the sidebar entry leads, in place of the section's anchor, with an arrow while not current.
-  href?: Pathname;
+  href?: ResolvedPathname;
   // A second link, an icon at the entry's end named by its label.
-  more?: { href: Pathname; label: string };
+  more?: { href: ResolvedPathname; label: string };
   content: Snippet;
 };

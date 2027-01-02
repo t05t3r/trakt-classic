@@ -10,10 +10,6 @@ type View =
   | RecommendationsPageProps['view']
   | BoxOfficePageProps['view'];
 
-const GROUP_ROUTE = '/(app)/(discover)';
-
-type ListRouteId = Exclude<LayoutLoadEvent['route']['id'], typeof GROUP_ROUTE>;
-
 type ReadRow = (params: LayoutLoadEvent['params']) => View;
 
 // The layout's params type every child's param as optional.
@@ -26,7 +22,7 @@ function periodRow(type: MediaType, kind: 'watched' | 'favorited'): ReadRow {
 }
 
 // One row per list route, so a route with no row fails the type check.
-const ROWS: Readonly<Record<ListRouteId, ReadRow>> = {
+const ROWS: Readonly<Record<LayoutLoadEvent['route']['id'], ReadRow>> = {
   '/(app)/(discover)/shows/trending': () => ({
     type: 'show',
     kind: 'trending',
@@ -82,7 +78,5 @@ const ROWS: Readonly<Record<ListRouteId, ReadRow>> = {
 export const ssr = false;
 
 export const load: LayoutLoad = ({ route, params }): { view: View } => {
-  if (route.id === GROUP_ROUTE) error(404);
-
   return { view: ROWS[route.id](params) };
 };

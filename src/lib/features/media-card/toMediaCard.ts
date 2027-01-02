@@ -1,4 +1,4 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import type { PosterCardMedia } from '#lib/components/media/PosterCardProps.ts';
 import type { QuickActionsTarget } from '#lib/features/media-actions/components/QuickActionsProps.ts';
 import type { EpisodeEntry } from '#lib/requests/models/EpisodeEntry.ts';
@@ -21,8 +21,8 @@ export type MediaCard<K extends MediaCardKind = MediaCardKind> = K extends
   MediaCardKind ?
     & {
       media: Extract<PosterCardMedia, { type: K }>;
-      href: Pathname;
-      showHref?: Pathname;
+      href: ResolvedPathname;
+      showHref?: ResolvedPathname;
       rating: {
         value: number | Nil;
         earliestReleaseDate: Date;

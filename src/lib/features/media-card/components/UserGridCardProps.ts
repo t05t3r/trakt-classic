@@ -1,4 +1,4 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import type { PosterCardSubtitles } from '#lib/components/media/PosterCardProps.ts';
 import type { ListItemCard } from '#lib/features/media-card/toListItemCard.ts';
 import type { Snippet } from 'svelte';
@@ -26,7 +26,7 @@ export type UserGridCardProps =
     // An episode card draws its screenshot and its show line, which leaves it one line.
     | {
       art?: 'fanart';
-      showHref?: Pathname;
+      showHref?: ResolvedPathname;
       showLead?: never;
       subtitle?: never;
       lines?: readonly [Snippet];

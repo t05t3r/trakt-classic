@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import MessageWithBold from '#lib/components/text/MessageWithBold.svelte';
   import * as m from '#lib/features/i18n/messages.ts';
   import RingedAvatar from '#lib/features/image/components/RingedAvatar.svelte';
@@ -19,7 +18,7 @@
       <!-- A placeholder avatar drops the image that carries an alt, so the link carries the name. -->
       <a
         class="owner-avatar-link"
-        href={resolve(avatarHref)}
+        href={avatarHref}
         aria-label={toDisplayableName(user)}
       >
         {@render avatarImage()}

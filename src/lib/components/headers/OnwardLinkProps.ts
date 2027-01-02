@@ -1,6 +1,6 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 
 export type OnwardLinkProps = {
-  href: Pathname;
+  href: ResolvedPathname;
   label: string;
 };

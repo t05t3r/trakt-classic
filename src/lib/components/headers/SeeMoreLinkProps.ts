@@ -1,7 +1,7 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 
 export type SeeMoreLinkProps = {
-  href: Pathname;
+  href: ResolvedPathname;
   label: string;
   // Follows the label in the accessible name, where the label alone would not tell links apart.
   context?: string;

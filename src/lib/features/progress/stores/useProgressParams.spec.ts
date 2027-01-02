@@ -1,5 +1,4 @@
 import { goto } from '$app/navigation';
-import { resolve } from '$app/paths';
 import { page } from '$app/state';
 import type { EyeStates } from '#lib/features/filters/EYE_STATES.ts';
 import { PROGRESS_SORTS } from '#lib/features/progress/PROGRESS_SORTS.ts';
@@ -551,7 +550,7 @@ describe('store: useProgressParams', () => {
       const params = await renderParams();
       const seen = collectStates(params.narrowing);
 
-      await goto(resolve(PROGRESS_PATH));
+      await goto(PROGRESS_PATH);
       await vi.waitFor(() => expect(seen.at(-1)).toBeNull());
 
       expect(seen).toEqual([BOTH, null]);
@@ -610,7 +609,7 @@ describe('store: useProgressParams', () => {
       const params = await renderParams();
       const seen = collectStates(params.list);
 
-      await goto(resolve(`${PROGRESS_PATH}?list=0&fade=watched`));
+      await goto(`${PROGRESS_PATH}?list=0&fade=watched`);
       await vi.waitFor(async () =>
         expect(await readKnown(params.states)).toEqual({ watched: 'fade' })
       );

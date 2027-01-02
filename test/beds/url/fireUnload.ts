@@ -11,6 +11,7 @@ export function fireUnload(to?: string): boolean {
   const shared = {
     from: navigationTargetOf(new URL(window.location.href)),
     willUnload: true,
+    shallow: false,
   };
 
   return fireHook(beforeNavigate, (callback, ending) =>

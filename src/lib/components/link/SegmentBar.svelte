@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import type { SegmentBarProps } from './SegmentBarProps.ts';
 
   const {
@@ -25,7 +24,7 @@
         {#if link.href}
           <a
             class={['segment-part segment-link', { ellipsis: index === 0 }]}
-            href={resolve(link.href)}
+            href={link.href}
           >{link.label}</a>
         {:else}
           <span class={['segment-part', { ellipsis: index === 0 }]}>{link.label}</span>

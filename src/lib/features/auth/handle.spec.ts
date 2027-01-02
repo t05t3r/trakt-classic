@@ -51,7 +51,7 @@ describe('auth handle', () => {
     sessionPersistence.begin(event, SessionMappedMock);
     event.locals.auth = null;
 
-    await handle({ event, resolve: vi.fn(() => new Response()) });
+    await handle({ event, resolve: vi.fn(async () => new Response()) });
 
     expect(event.locals.auth).toEqual(SessionMappedMock);
   });
@@ -67,7 +67,7 @@ describe('auth handle', () => {
       expiresAt: Date.now() + 1,
     });
 
-    await handle({ event, resolve: vi.fn(() => new Response()) });
+    await handle({ event, resolve: vi.fn(async () => new Response()) });
 
     expect(event.locals.auth?.access).toBe(OAuthTokenResponseMock.access_token);
     expect(tokenBodies).toEqual([{
@@ -89,7 +89,7 @@ describe('auth handle', () => {
     const event = htmlEvent();
     sessionPersistence.begin(event, session);
 
-    await handle({ event, resolve: vi.fn(() => new Response()) });
+    await handle({ event, resolve: vi.fn(async () => new Response()) });
 
     expect(tokenBodies).toEqual([]);
     expect(event.locals.auth).toEqual(session);
@@ -107,7 +107,7 @@ describe('auth handle', () => {
     const event = requestEvent(apiRequest);
     sessionPersistence.begin(event, session);
 
-    await handle({ event, resolve: vi.fn(() => new Response()) });
+    await handle({ event, resolve: vi.fn(async () => new Response()) });
 
     expect(tokenBodies).toEqual([]);
     expect(event.locals.auth).toEqual(session);
@@ -129,7 +129,7 @@ describe('auth handle', () => {
       expiresAt: Date.now() + 1,
     });
 
-    await handle({ event, resolve: vi.fn(() => new Response()) });
+    await handle({ event, resolve: vi.fn(async () => new Response()) });
 
     expect(event.locals.sessionEnded).toBe(true);
     expect(event.locals.auth).toBeNull();
@@ -139,7 +139,7 @@ describe('auth handle', () => {
   it('should not mark a Session ended when the browser holds no cookie', async () => {
     const event = htmlEvent();
 
-    await handle({ event, resolve: vi.fn(() => new Response()) });
+    await handle({ event, resolve: vi.fn(async () => new Response()) });
 
     expect(event.locals.sessionEnded).toBe(false);
   });
@@ -147,7 +147,7 @@ describe('auth handle', () => {
   it('should not mark a Session ended when the cookie is malformed', async () => {
     const event = htmlEvent(() => 'not a session');
 
-    await handle({ event, resolve: vi.fn(() => new Response()) });
+    await handle({ event, resolve: vi.fn(async () => new Response()) });
 
     expect(event.locals.sessionEnded).toBe(false);
   });

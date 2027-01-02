@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { afterNavigate, replaceState } from '$app/navigation';
+  import { afterNavigate, goto, onNavigate } from '$app/navigation';
   import { page } from '$app/state';
   import { closeOpenFlyouts } from '#lib/components/menus/openFlyouts.ts';
   import { closeOnNavigate } from '#lib/utils/navigation/closeOnNavigate.ts';
@@ -9,13 +9,24 @@
 
   closeOnNavigate(closeOpenFlyouts);
 
+  // SvelteKit restores no scroll on a step over a push that kept the focus.
+  onNavigate(({ type, to }) => {
+    const scroll = type === 'popstate' ? to?.scroll : undefined;
+    if (!scroll) return;
+
+    return () => window.scrollTo(scroll.x, scroll.y);
+  });
+
   // A redirected history step renders the target but keeps the old URL.
   afterNavigate(({ type }) => {
     if (type !== 'popstate') return;
     if (location.href === page.url.href) return;
 
-    // oxvelte-disable-next-line svelte/no-navigation-without-resolve -- page.url is resolved
-    replaceState(page.url, page.state);
+    void goto(page.url.href, {
+      shallow: true,
+      replace: true,
+      state: page.state,
+    });
   });
 </script>
 

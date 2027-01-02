@@ -1,7 +1,6 @@
 import { countStat } from '#test/beds/stats/countStat.ts';
 import { queryCountStat } from '#test/beds/stats/queryCountStat.ts';
 import { goto } from '$app/navigation';
-import { resolve } from '$app/paths';
 import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { FOREIGN_LIST_BY_ID } from '#mocks/data/lists/FOREIGN_LIST_BY_ID.ts';
 import { FOREIGN_LIST_ID_ITEMS_URL } from '#mocks/data/lists/FOREIGN_LIST_ID_ITEMS_URL.ts';
@@ -525,7 +524,7 @@ describe('section: ProgressPage', () => {
       const navigation = startNavigation('popstate');
 
       // The URL moves while the navigation is in flight, as SvelteKit's does.
-      await goto(resolve(`${PROGRESS_PATH}?page=5`));
+      await goto(`${PROGRESS_PATH}?page=5`);
       await waitForLateRequests();
       const beforeLanding = vi.mocked(goto).mock.calls.length;
       navigation.land();
@@ -707,7 +706,7 @@ describe('section: ProgressPage', () => {
       servePaged({ url: FOREIGN_LIST_ID_ITEMS_URL, body: [] });
       failOnce(FOREIGN_LIST_ID_ITEMS_URL);
 
-      await goto(resolve(`${PROGRESS_PATH}${LIST_SEARCH}`));
+      await goto(`${PROGRESS_PATH}${LIST_SEARCH}`);
 
       expect(await screen.findByRole('button', { name: 'Retry' }))
         .toBeInTheDocument();
@@ -726,7 +725,7 @@ describe('section: ProgressPage', () => {
         url: FOREIGN_LIST_ID_ITEMS_URL,
       });
 
-      await goto(resolve(`${PROGRESS_PATH}${LIST_SEARCH}`));
+      await goto(`${PROGRESS_PATH}${LIST_SEARCH}`);
       await read.requested;
       await waitNegativeClaim();
 

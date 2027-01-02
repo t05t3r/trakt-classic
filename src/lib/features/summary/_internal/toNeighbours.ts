@@ -1,4 +1,4 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import type { EpisodeEntry } from '#lib/requests/models/EpisodeEntry.ts';
 import type { Season } from '#lib/requests/models/Season.ts';
 import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
@@ -6,7 +6,10 @@ import { highest } from './highest.ts';
 import { lowest } from './lowest.ts';
 import { nearestNumber } from './nearestNumber.ts';
 
-export type Neighbours = { previous?: Pathname; next?: Pathname };
+export type Neighbours = {
+  previous?: ResolvedPathname;
+  next?: ResolvedPathname;
+};
 
 export type SeasonEpisodes = {
   season: number;
@@ -49,7 +52,7 @@ const episodeLink = (
 
 function previousEpisode(
   { slug, season, episode }: ForEpisode,
-): Pathname | undefined {
+): ResolvedPathname | undefined {
   const within = below(numbersOf(episode.episodes), episode.number);
   if (within !== undefined) return UrlBuilder.episode(slug, season, within);
 
@@ -64,7 +67,7 @@ function previousEpisode(
 
 function nextEpisode(
   { slug, season, episode }: ForEpisode,
-): Pathname | undefined {
+): ResolvedPathname | undefined {
   const within = above(numbersOf(episode.episodes), episode.number);
   if (within !== undefined) return UrlBuilder.episode(slug, season, within);
 

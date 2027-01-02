@@ -1,5 +1,4 @@
 import { goto } from '$app/navigation';
-import { resolve } from '$app/paths';
 import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
 import { useInvalidator } from '#lib/features/query/useInvalidator.ts';
 import { DAVID_KEIGHLEY } from '#mocks/data/people/DAVID_KEIGHLEY.ts';
@@ -303,7 +302,7 @@ describe('useCreditsList: from one person to another', () => {
     await waitForLateRequests();
     const count = readings.length;
 
-    await goto(resolve('/people/david-keighley?department=camera'));
+    await goto('/people/david-keighley?department=camera');
     person.next(DAVID_KEIGHLEY);
     await waitForLateRequests();
 

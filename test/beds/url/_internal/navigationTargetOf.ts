@@ -1,5 +1,5 @@
 import type { RouteId } from '$app/types';
-import type { NavigationTarget } from '@sveltejs/kit';
+import type { NavigationTarget } from '$app/navigation';
 
 // `null` for a spec whose code reads no route.
 export function navigationTargetOf(

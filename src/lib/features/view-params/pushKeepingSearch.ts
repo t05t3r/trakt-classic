@@ -1,14 +1,18 @@
 import { goto } from '$app/navigation';
-import { resolve } from '$app/paths';
-import { page } from '$app/state';
-import { queueNavigation } from '#lib/features/view-params/queueNavigation.svelte.ts';
+import { page, type ReadonlyURL } from '$app/state';
+import { queueNavigation } from '#lib/utils/navigation/queueNavigation.svelte.ts';
 import { toHrefKeepingSearch } from '#lib/utils/url/toHrefKeepingSearch.ts';
+import { USER_SEGMENT } from '#lib/utils/url/USER_SEGMENT.ts';
 import type { SearchParamWrite } from '#lib/utils/url/withSearchParams.ts';
 
 type Path = `/${string}`;
 
 // A function reads the path inside the queued step, from the state the steps before it left.
 type PushPath = Path | (() => Promise<Path | undefined>);
+
+// `/users/me` lands on the user's slug.
+const toAddress = ({ pathname, search }: ReadonlyURL) =>
+  `${pathname.replace(USER_SEGMENT, '/users')}${search}`;
 
 export function pushKeepingSearch(
   path: PushPath,
@@ -28,6 +32,9 @@ export function pushKeepingSearch(
       path: target,
       params: { ...write, page: null },
     });
-    return goto(resolve(href), { keepFocus: true });
+    await goto(href, { reset: false });
+    // A link or Back pressed meanwhile lands elsewhere and sets its own scroll.
+    const pushed = new URL(href, page.url.href);
+    if (toAddress(page.url) === toAddress(pushed)) window.scrollTo(0, 0);
   });
 }

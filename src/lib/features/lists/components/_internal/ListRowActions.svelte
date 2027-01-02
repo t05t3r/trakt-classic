@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
-  import type { Pathname } from '$app/types';
+  import type { ResolvedPathname } from '$app/types';
   import { hint } from '#lib/components/tooltip/hint.svelte.ts';
   import * as m from '#lib/features/i18n/messages.ts';
   import type { ProgressListFilter } from '#lib/features/lists/ProgressListFilter.ts';
@@ -9,13 +8,12 @@
   import IconLayoutList from '@tabler/icons-svelte/icons/layout-list';
 
   const { href, name, progress }: {
-    href: Pathname;
+    href: ResolvedPathname;
     name: string;
     progress?: ProgressListFilter;
   } = $props();
 
-  // Typed as a Pathname, since resolve() rejects the union of paths UrlBuilder.progress returns.
-  const progressHref: Pathname | undefined = $derived(
+  const progressHref = $derived(
     progress && UrlBuilder.progress({ list: progress }),
   );
 
@@ -27,7 +25,7 @@
   {#if progressHref}
     <a
       class="list-row-progress"
-      href={resolve(progressHref)}
+      href={progressHref}
       aria-label={m.button_label_view_list_watched_progress({ name })}
       {@attach hint(() => ({ content: progressHint }))}
     >

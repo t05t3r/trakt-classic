@@ -1,5 +1,4 @@
 import { goto } from '$app/navigation';
-import { resolve } from '$app/paths';
 import { NEGATIVE_CLAIM_WINDOW } from '#test/beds/promise/NEGATIVE_CLAIM_WINDOW.ts';
 import { settleWithin } from '#test/beds/promise/settleWithin.ts';
 import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
@@ -10,7 +9,7 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { queueNavigation } from './queueNavigation.svelte.ts';
 
 function gotoHeretic() {
-  return goto(resolve('/movies/heretic-2024'));
+  return goto('/movies/heretic-2024');
 }
 
 describe('util: queueNavigation', () => {

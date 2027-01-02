@@ -1,8 +1,8 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 
 export type NeighbourLinksProps = {
-  previous?: Pathname;
-  next?: Pathname;
+  previous?: ResolvedPathname;
+  next?: ResolvedPathname;
   previousLabel: string;
   nextLabel: string;
 };

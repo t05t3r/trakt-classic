@@ -5,7 +5,7 @@ import {
 } from '#test/beds/url/_internal/fireHook.ts';
 import { navigationTargetOf } from '#test/beds/url/_internal/navigationTargetOf.ts';
 import { urlAt } from '#test/beds/url/urlAt.ts';
-import type { NavigationTarget } from '@sveltejs/kit';
+import type { NavigationTarget } from '$app/navigation';
 
 type FiredType = 'goto' | 'link' | 'popstate';
 
@@ -15,6 +15,8 @@ type FiredNavigation = {
   to?: string;
   // How far Back or Forward goes.
   delta?: number;
+  // The scroll saved with the entry a history step goes to.
+  scroll?: NavigationTarget['scroll'];
   // The route a path is on, for code that reads it.
   routeOf?: (url: URL) => RouteId;
 };
@@ -45,16 +47,22 @@ export function fireNavigation(
     from,
     to,
     delta = -1,
+    scroll = null,
     routeOf,
   }: FiredNavigation = {},
 ): boolean {
-  // Each type fits either hook; only beforeNavigate's callback reads cancel.
-  return fireHook(hook, (callback, ending) =>
-    callback({
+  // Each type fits every hook; only beforeNavigate's callback reads cancel.
+  return fireHook(hook, (callback, ending) => {
+    const target = toTarget(to, routeOf);
+    const onUpdated = callback({
       ...toNavigation(type, delta),
       ...ending,
       from: toTarget(from, routeOf),
-      to: toTarget(to, routeOf),
+      to: target && { ...target, scroll },
       willUnload: false,
-    }));
+      shallow: false,
+    });
+    // SvelteKit runs what an onNavigate callback returns once the page has updated.
+    if (typeof onUpdated === 'function') onUpdated();
+  });
 }

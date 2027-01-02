@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import CaptionDateTag from '#lib/components/badges/CaptionDateTag.svelte';
   import CaptionTag from '#lib/components/badges/CaptionTag.svelte';
   import * as m from '#lib/features/i18n/messages.ts';
@@ -27,7 +26,7 @@
 <a
   id={target.id}
   class={['trakt-search-panel-row', target.class]}
-  href={resolve(row.href)}
+  href={row.href}
   onclick={() => onopen?.()}
   onauxclick={onAuxClick}
 >

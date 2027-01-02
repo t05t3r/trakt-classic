@@ -1,17 +1,7 @@
 import { vi } from 'vitest';
 
-const mockEnv = new Proxy({}, {
-  get: (_, variableName: string | symbol) => {
-    if (typeof variableName !== 'string') return undefined;
+vi.mock('$app/env/private', () => ({ ORIGIN: 'ORIGIN-MOCK' }));
 
-    return `${variableName}-MOCK`;
-  },
-});
-
-vi.mock('$env/dynamic/private', () => ({
-  env: mockEnv,
-}));
-
-vi.mock('$env/dynamic/public', () => ({
-  env: mockEnv,
+vi.mock('$app/env/public', () => ({
+  PUBLIC_TRAKT_CLIENT_ID: 'PUBLIC_TRAKT_CLIENT_ID-MOCK',
 }));

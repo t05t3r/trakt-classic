@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import OnwardLink from '#lib/components/headers/OnwardLink.svelte';
   import SeeMoreIcon from '#lib/components/headers/SeeMoreIcon.svelte';
   import { hint } from '#lib/components/tooltip/hint.svelte.ts';
@@ -31,7 +30,7 @@
           {:else}
             <a
               class="sidebar-section-link"
-              href={section.href ? resolve(section.href) : `#${section.id}`}
+              href={section.href ?? `#${section.id}`}
               aria-current={isActive ? 'true' : undefined}
             >
               {toEntryLabel(section)}
@@ -42,7 +41,7 @@
             <!-- The tooltip opens over the entry above, whose press it must not take. -->
             <a
               class="sidebar-section-more"
-              href={resolve(href)}
+              {href}
               aria-label={label}
               {@attach hint(() => ({ content: label, isPassThrough: true }))}
             >

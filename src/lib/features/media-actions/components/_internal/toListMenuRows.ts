@@ -1,4 +1,4 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import * as m from '#lib/features/i18n/messages.ts';
 import type { PersonalListRef } from '#lib/requests/models/ListRef.ts';
 import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
@@ -17,7 +17,7 @@ export type ListMenuEntry = Readonly<{
   ref?: PersonalListRef;
   name: string;
   icon: Icon;
-  href: Pathname;
+  href: ResolvedPathname;
 }>;
 
 type ListMenuGroups<T> = Readonly<

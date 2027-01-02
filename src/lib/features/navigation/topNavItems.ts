@@ -1,4 +1,4 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import * as m from '#lib/features/i18n/messages.ts';
 import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 
@@ -6,7 +6,7 @@ export type NavKey = 'dashboard' | 'shows' | 'movies' | 'calendar';
 
 export type NavItem<K extends string = NavKey> = {
   key: K;
-  route: Pathname;
+  route: ResolvedPathname;
   // The path family that selects it, or each of several.
   match: `/${string}` | ReadonlyArray<`/${string}`>;
   label: () => string;

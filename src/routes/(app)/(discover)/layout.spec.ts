@@ -108,16 +108,6 @@ describe('load: discover layout', () => {
 
     expect(await httpErrorStatus(async () => load(event))).toBe(404);
   });
-
-  it("should raise a 404 for the group's own route", async () => {
-    const { event } = mockLoadEvent({
-      load,
-      params: {},
-      routeId: '/(app)/(discover)',
-    });
-
-    expect(await httpErrorStatus(async () => load(event))).toBe(404);
-  });
 });
 
 describe('component: discover layout', () => {

@@ -6,7 +6,7 @@ describe('referrer policy handle', () => {
   it('should set the same-origin policy on the response it resolves', async () => {
     const event = mockRequestEvent({ url: 'http://localhost/dashboard' });
     const response = new Response();
-    const resolve = vi.fn(() => response);
+    const resolve = vi.fn(async () => response);
 
     expect(await handle({ event, resolve })).toBe(response);
 

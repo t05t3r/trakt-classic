@@ -1,5 +1,4 @@
 import { goto } from '$app/navigation';
-import { resolve } from '$app/paths';
 import type { RouteId } from '$app/types';
 import { MOVIE_COMMENTS_PATH } from '#mocks/data/navigation/MOVIE_COMMENTS_PATH.ts';
 import { MOVIE_PATH } from '#mocks/data/navigation/MOVIE_PATH.ts';
@@ -332,7 +331,7 @@ describe('context: commentForms', () => {
     {
       name: "the app's own goto away from the page",
       opener: 'Reply to 1',
-      leave: () => void goto(resolve('/dashboard')),
+      leave: () => void goto('/dashboard'),
       lands: '/dashboard',
     },
     {
@@ -459,14 +458,14 @@ describe('context: commentForms', () => {
       name: "the app's own goto to another search of the page",
       opener: 'Reply to 1',
       from: PAGE_PATH,
-      move: () => void goto(resolve(NEXT_PAGE_PATH), { replaceState: true }),
+      move: () => void goto(NEXT_PAGE_PATH, { replace: true }),
       lands: NEXT_PAGE_PATH,
     },
     {
       name: "the app's own goto to the thread's own address",
       opener: 'Reply to 1',
       from: '/comments/2',
-      move: () => void goto(resolve('/comments/1'), { replaceState: true }),
+      move: () => void goto('/comments/1', { replace: true }),
       lands: '/comments/1',
     },
   ])('should keep the form and its draft through $name', async (
@@ -487,7 +486,7 @@ describe('context: commentForms', () => {
     await openForm('Reply to 1', DRAFT);
 
     await tab.showCards([]);
-    void goto(resolve(MOVIE_COMMENTS_PATH), { replaceState: true });
+    void goto(MOVIE_COMMENTS_PATH, { replace: true });
 
     expect(tab.shownPath()).toBe(MOVIE_COMMENTS_PATH);
     await expectNoQuestion();

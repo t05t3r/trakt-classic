@@ -1,5 +1,4 @@
 import { goto } from '$app/navigation';
-import { resolve } from '$app/paths';
 import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
 import { safeLocalStorage } from '#lib/utils/storage/safeLocalStorage.ts';
@@ -463,7 +462,7 @@ describe('section: MediaCommentsPage', () => {
       await renderPage();
       expect(isGearDotted()).toBe(false);
 
-      await goto(resolve(`${PATH}?language=fr`), { replaceState: true });
+      await goto(`${PATH}?language=fr`, { replace: true });
 
       await waitFor(() => expect(isGearDotted()).toBe(true));
     });
@@ -544,7 +543,7 @@ describe('section: MediaCommentsPage', () => {
             }),
         });
 
-        await goto(resolve(`${PATH}${search}`), { replaceState: true });
+        await goto(`${PATH}${search}`, { replace: true });
         await requested;
 
         expect(queryEntry('79 Comments')).not.toBeNull();
@@ -932,7 +931,7 @@ describe('section: MediaCommentsPage', () => {
       await postNewComment(9);
       await waitForCardFocus(9);
 
-      await goto(resolve(`${PATH}?page=2`));
+      await goto(`${PATH}?page=2`);
       await waitFor(() => expect(commentBodies()).toEqual(['Comment 11']));
       serveTwoPages({
         url: HERETIC_COMMENTS_LIKES_URL,
@@ -940,7 +939,7 @@ describe('section: MediaCommentsPage', () => {
         second: [],
       });
       act(() => focused()?.blur());
-      await goto(resolve(PATH));
+      await goto(PATH);
       await waitFor(() => expect(commentBodies()).toHaveLength(3));
       await waitForLateRequests();
 
@@ -1074,7 +1073,7 @@ describe('section: MediaCommentsPage', () => {
         if (isRead) await rerender({ address: HERETIC_ADDRESS });
         await screen.findByRole('link', { name: '79 Comments' });
         // Another order, which no visit has read.
-        await goto(resolve(`${PATH}?sort=added,desc`), { replaceState: true });
+        await goto(`${PATH}?sort=added,desc`, { replace: true });
         serveFirst(`${HERETIC_COMMENTS_URL}/newest`);
         const { requested } = holdRequest({
           method: 'get',

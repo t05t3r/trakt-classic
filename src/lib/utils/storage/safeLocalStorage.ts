@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
 
 const Noop_storage: Storage = {

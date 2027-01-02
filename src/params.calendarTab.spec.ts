@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { match } from './calendarTab.ts';
+import { matchParam } from '#test/beds/url/matchParam.ts';
+import { params } from './params.ts';
 
 describe('param: calendarTab', () => {
   it.each([
@@ -12,13 +13,13 @@ describe('param: calendarTab', () => {
     'streaming',
     'dvd',
   ])('should accept the tab %s', (param) => {
-    expect(match(param)).toBe(true);
+    expect(matchParam(params.calendarTab, param)).toBe(true);
   });
 
   it.each(['', 'media', 'my', 'new', 'Shows', 'shows ', 'dvd-blu-ray'])(
     "should reject '%s'",
     (param) => {
-      expect(match(param)).toBe(false);
+      expect(matchParam(params.calendarTab, param)).toBe(false);
     },
   );
 });

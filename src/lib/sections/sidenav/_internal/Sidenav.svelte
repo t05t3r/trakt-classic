@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
-  import type { Pathname } from '$app/types';
+  import type { ResolvedPathname } from '$app/types';
   import PendingSpinner from '#lib/components/feedback/PendingSpinner.svelte';
   import type { StepLink } from '#lib/components/pagination/StepLink.ts';
   import { hint } from '#lib/components/tooltip/hint.svelte.ts';
@@ -41,7 +40,7 @@
   glyphBox,
   after,
 }: StepLink & {
-  href: Pathname;
+  href: ResolvedPathname;
   rel: 'prev' | 'next';
   caret: typeof IconCaretLeftFilled;
   glyphBox: string;
@@ -50,7 +49,7 @@
   <span class="sidenav-page-step" data-rel={rel}>
     <a
       class="sidenav-step"
-      href={resolve(href)}
+      {href}
       {rel}
       aria-label={label}
       {@attach hint(() => ({ content: label }))}

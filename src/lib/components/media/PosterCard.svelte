@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
-  import type { Pathname } from '$app/types';
+  import type { ResolvedPathname } from '$app/types';
   import DroppedBadge from '#lib/components/badges/DroppedBadge.svelte';
   import { hint } from '#lib/components/tooltip/hint.svelte.ts';
   import { whenInViewport } from '#lib/utils/attachments/whenInViewport.ts';
@@ -53,8 +52,8 @@
   );
 </script>
 
-{#snippet showLink(target: { href: Pathname; title: string })}
-  <a class="show-link ellipsis" href={resolve(target.href)}>{target.title}</a>
+{#snippet showLink(target: { href: ResolvedPathname; title: string })}
+  <a class="show-link ellipsis" href={target.href}>{target.title}</a>
 {/snippet}
 
 <div
@@ -70,7 +69,7 @@
     <!-- The name links to the same page. -->
     <a
       class="poster"
-      href={resolve(href)}
+      {href}
       tabindex="-1"
       aria-hidden="true"
     >
@@ -82,7 +81,7 @@
     <a
       {id}
       class="poster"
-      href={resolve(href)}
+      {href}
       aria-label={posterLabel}
       aria-labelledby="{id} {badgesId}"
       {@attach hint(() => tooltip)}
@@ -113,7 +112,7 @@
       <!-- One stop for this page: the poster, or the name where the headshot is out of the tab order. -->
       <a
         class="title-link ellipsis"
-        href={resolve(href)}
+        {href}
         tabindex={media.type === 'person' ? undefined : -1}
       >
         {#if media.type === 'episode'}

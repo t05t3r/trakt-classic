@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import SeeMoreIcon from './SeeMoreIcon.svelte';
   import type { SeeMoreLinkProps } from './SeeMoreLinkProps.ts';
 
@@ -9,7 +8,7 @@
 </script>
 
 <!-- The name stays on phones too, where the text is hidden. -->
-<a class="trakt-see-more-link" href={resolve(href)} aria-label={name}>
+<a class="trakt-see-more-link" {href} aria-label={name}>
   <span class="see-more-text">{label}</span>
   <SeeMoreIcon />
 </a>

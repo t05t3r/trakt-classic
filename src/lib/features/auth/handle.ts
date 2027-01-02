@@ -1,5 +1,5 @@
 import { time } from '#lib/utils/timing/time.ts';
-import type { Handle } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
 import { sessionPersistence } from './sessionPersistence.ts';
 
 const REFRESH_THRESHOLD = time.days(1);

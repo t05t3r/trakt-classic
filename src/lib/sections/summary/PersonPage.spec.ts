@@ -1,5 +1,4 @@
 import { goto } from '$app/navigation';
-import { resolve } from '$app/paths';
 import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { DAVID_KEIGHLEY_MOVIE_CREDITS_URL } from '#mocks/data/people/DAVID_KEIGHLEY_MOVIE_CREDITS_URL.ts';
@@ -82,7 +81,7 @@ const serveMatt = (change: Partial<PersonResponse>) =>
 type Search = Parameters<typeof followNavigations>[1];
 
 async function renderPage(slug: string = MATT, search: Search = '') {
-  followNavigations(resolve(`/people/${slug}`), search);
+  followNavigations(`/people/${slug}`, search);
   const page = renderComponent(PersonPage, {
     props: { slug },
     factory: () => ({ waitForLateRequests: useWaitForLateRequests() }),
@@ -95,7 +94,7 @@ async function renderPage(slug: string = MATT, search: Search = '') {
     waitForLateRequests,
     // As the router moves: the URL and the slug together.
     moveTo: async (next: string, nextSearch: Search = '') => {
-      await goto(resolve(`/people/${next}${nextSearch}`));
+      await goto(`/people/${next}${nextSearch}`);
       await page.rerender({ slug: next });
     },
   };
@@ -795,7 +794,7 @@ describe('PersonPage', () => {
       // The next person is known as the page moves, as the route's load leaves it.
       await moveTo(MATT);
       await waitForLateRequests();
-      const { land } = startNavigation('link', resolve(`/people/${DAVID}`));
+      const { land } = startNavigation('link', `/people/${DAVID}`);
 
       await userEvent.click(screen.getByRole('button', { name: /^2020–2024/ }));
       await moveTo(DAVID);

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import Certification from '#lib/components/badges/Certification.svelte';
   import SegmentBar from '#lib/components/link/SegmentBar.svelte';
   import * as m from '#lib/features/i18n/messages.ts';
@@ -81,7 +80,7 @@
           <!-- No whitespace between the year and the chip: the chip's margin is the whole gap. -->
           <h1 class="hero-title" data-variant={sxe ? 'episode' : undefined}>
             {#if titleHref}
-              <a class="hero-link" href={resolve(titleHref)}>
+              <a class="hero-link" href={titleHref}>
                 <span class="hero-link-text">{@render titleText()}</span>
               </a>
             {:else}

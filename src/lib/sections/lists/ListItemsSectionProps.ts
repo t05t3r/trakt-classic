@@ -1,4 +1,4 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
 import type {
   PagedCard,
@@ -19,7 +19,7 @@ export type ListItemsSectionProps<T> = {
   // A later read is on its way while the reading shown stays, so the section is busy.
   pending: boolean;
   // Without one, no title bar or description shows; an empty description leaves out only the description.
-  heading?: { title: string; href: Pathname; description: string };
+  heading?: { title: string; href: ResolvedPathname; description: string };
   emptyText: string;
   grid: Snippet<[ReadonlyArray<T>]>;
   toolbar: Snippet<[ToolbarHost]>;

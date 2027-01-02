@@ -1,4 +1,4 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import type { Count } from '#lib/utils/formatting/number/countText.ts';
 
 export type ChartDay = {
@@ -7,7 +7,7 @@ export type ChartDay = {
   minutes: number;
   episodes: Count;
   movies: Count;
-  href: Pathname;
+  href: ResolvedPathname;
 };
 
 export type DailyMinutesChartProps = {

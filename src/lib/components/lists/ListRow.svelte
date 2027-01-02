@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import RankBadge from '#lib/components/badges/RankBadge.svelte';
   import MarkdownBody from '#lib/components/markdown/MarkdownBody.svelte';
   import ClampedText from '#lib/components/text/ClampedText.svelte';
@@ -27,7 +26,7 @@
       <!-- The list name links to the same page. -->
       <a
         class="list-row-fan-link"
-        href={resolve(href)}
+        {href}
         tabindex="-1"
         aria-hidden="true"
       >
@@ -41,7 +40,7 @@
     <div class="list-row-title">
       <h3 class="list-row-name">
         {#if href}
-          <a class="list-row-name-link" href={resolve(href)}>{name}</a>
+          <a class="list-row-name-link" {href}>{name}</a>
         {:else}
           {name}
         {/if}

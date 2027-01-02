@@ -39,7 +39,7 @@ describe('component: NavbarLinks', () => {
   });
 
   it('should mark no link on an error page under a family path', () => {
-    renderAt('/shows/unknown-slug', { message: 'Not Found' });
+    renderAt('/shows/unknown-slug', { status: 404, message: 'Not Found' });
 
     expect(currentLinks()).toHaveLength(0);
   });

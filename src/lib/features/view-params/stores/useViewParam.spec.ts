@@ -1,5 +1,6 @@
-import { goto, replaceState } from '$app/navigation';
+import { goto } from '$app/navigation';
 import { page } from '$app/state';
+import { pageState } from '#test/mocks/pageState.svelte.ts';
 import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
 import { readKnown } from '#test/beds/store/readKnown.ts';
 import { renderStore } from '#test/beds/store/renderStore.ts';
@@ -142,9 +143,8 @@ describe('store: useViewParam', () => {
     await set({ actors: 'guest' });
 
     expect(goto).toHaveBeenCalledExactlyOnceWith(expect.any(URL), {
-      replaceState: true,
-      noScroll: true,
-      keepFocus: true,
+      replace: true,
+      reset: false,
     });
     expect(lastReplace()).toBe('/movies/heretic-2024?actors=guest');
   });
@@ -396,7 +396,7 @@ describe('store: useViewParam', () => {
         plain: useViewParam(SPEC),
         keeping: useViewParam(SPEC, { keepsState: true }),
       }));
-      replaceState('', STATE);
+      pageState.current = STATE;
       return stores;
     }
 

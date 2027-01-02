@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import MenuRow from '#lib/components/menus/MenuRow.svelte';
   import { useUser } from '#lib/features/auth/stores/useUser.ts';
   import LazyImage from '#lib/features/image/components/LazyImage.svelte';
@@ -52,7 +51,7 @@
         class="profile-sign-out"
         role="none"
         method="post"
-        action={resolve(UrlBuilder.auth.logout())}
+        action={UrlBuilder.auth.logout()}
         data-sveltekit-reload
       >
         <button type="submit" {...row}>

@@ -1,6 +1,12 @@
-import { building } from '$app/environment';
-import { env as privateEnv } from '$env/dynamic/private';
-import { env as publicEnv } from '$env/dynamic/public';
+import { building } from '$app/env';
+import {
+  IMAGE_CACHE_DIR,
+  IMAGE_CACHE_MAX_BYTES,
+  IMAGE_FETCH_CONCURRENCY,
+  IMAGE_ORIGIN,
+  ORIGIN,
+} from '$app/env/private';
+import { PUBLIC_TRAKT_CLIENT_ID } from '$app/env/public';
 import { createOAuthApp } from '#lib/features/auth/createOAuthApp.ts';
 import { createSessionRotator } from '#lib/features/auth/createSessionRotator.ts';
 import { handle as handleAuth } from '#lib/features/auth/handle.ts';
@@ -9,27 +15,13 @@ import { handle as handleReferrerPolicy } from '#lib/features/referrer-policy/ha
 import { handle as handleTheme } from '#lib/features/theme/handle.ts';
 import { createImageCache } from '#lib/features/image/createImageCache.ts';
 import { createImageProxy } from '#lib/features/image/createImageProxy.ts';
-import { assertRuntimeEnv } from '#lib/utils/env/assertRuntimeEnv.ts';
-import { parseEnvInt } from '#lib/utils/env/parseEnvInt.ts';
-import { parseEnvString } from '#lib/utils/env/parseEnvString.ts';
-import { error, type Handle } from '@sveltejs/kit';
-import { sequence } from '@sveltejs/kit/hooks';
+import { error } from '@sveltejs/kit';
+import { type Handle, sequence } from '@sveltejs/kit/hooks';
 
-const DEFAULT_IMAGE_ORIGIN = 'https://media.trakt.tv/images';
-const DEFAULT_IMAGE_CACHE_DIR = '.cache/images';
-const DEFAULT_IMAGE_CACHE_MAX_BYTES = 5_368_709_120;
-const DEFAULT_IMAGE_FETCH_CONCURRENCY = 6;
-
-// Asserted before the factories run, so a missing variable is named instead of surfacing as an invalid URL.
 function createRuntime() {
-  const env = assertRuntimeEnv({
-    env: { ...privateEnv, ...publicEnv },
-    required: ['ORIGIN', 'PUBLIC_TRAKT_CLIENT_ID'],
-  });
-
   const oauthApp = createOAuthApp({
-    origin: env.ORIGIN,
-    clientId: env.PUBLIC_TRAKT_CLIENT_ID,
+    origin: ORIGIN,
+    clientId: PUBLIC_TRAKT_CLIENT_ID,
   });
 
   const sessionRotator = createSessionRotator({
@@ -39,25 +31,11 @@ function createRuntime() {
 
   const imageProxy = createImageProxy({
     userAgent: oauthApp.userAgent,
-    imageOrigin: parseEnvString({
-      value: privateEnv.IMAGE_ORIGIN,
-      fallback: DEFAULT_IMAGE_ORIGIN,
-    }),
+    imageOrigin: IMAGE_ORIGIN,
     cache: createImageCache({
-      dir: parseEnvString({
-        value: privateEnv.IMAGE_CACHE_DIR,
-        fallback: DEFAULT_IMAGE_CACHE_DIR,
-      }),
-      maxBytes: parseEnvInt({
-        value: privateEnv.IMAGE_CACHE_MAX_BYTES,
-        fallback: DEFAULT_IMAGE_CACHE_MAX_BYTES,
-        minimum: 0,
-      }),
-      concurrency: parseEnvInt({
-        value: privateEnv.IMAGE_FETCH_CONCURRENCY,
-        fallback: DEFAULT_IMAGE_FETCH_CONCURRENCY,
-        minimum: 1,
-      }),
+      dir: IMAGE_CACHE_DIR,
+      maxBytes: IMAGE_CACHE_MAX_BYTES,
+      concurrency: IMAGE_FETCH_CONCURRENCY,
     }),
   });
 

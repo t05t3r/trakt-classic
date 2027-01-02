@@ -1,7 +1,6 @@
 import { ExtendedUserSettingsResponseMock } from '#mocks/data/users/response/ExtendedUserSettingsResponseMock.ts';
 import { controlViewport } from '#test/beds/viewport/controlViewport.ts';
 import { goto } from '$app/navigation';
-import { resolve } from '$app/paths';
 import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { captionTag } from '#test/beds/badges/captionTag.ts';
 import { failOnce } from '#test/beds/request/failOnce.ts';
@@ -216,7 +215,7 @@ describe('section: MediaListsPage', () => {
     }
 
     async function renderFirstPage(): Promise<Rendered> {
-      followNavigations(resolve(movieListsPath('personal')));
+      followNavigations(movieListsPath('personal'));
       servePaged({
         url: HERETIC_PERSONAL_LISTS_URL,
         body: HereticListsResponseMock,
@@ -253,13 +252,13 @@ describe('section: MediaListsPage', () => {
       {
         change: 'page',
         url: HERETIC_PERSONAL_LISTS_URL,
-        move: () => goto(resolve(`${movieListsPath('personal')}?page=2`)),
+        move: () => goto(`${movieListsPath('personal')}?page=2`),
         lands: { rows: LATER_LIST, entry: '40 Lists', pagers: 2 },
       },
       {
         change: 'sort',
         url: HERETIC_LIKES_LISTS_URL,
-        move: () => goto(resolve(`${movieListsPath('personal')}?sort=likes`)),
+        move: () => goto(`${movieListsPath('personal')}?sort=likes`),
         lands: { rows: LATER_LIST, entry: '40 Lists', pagers: 2 },
       },
       {
@@ -488,7 +487,7 @@ describe('section: MediaListsPage', () => {
     });
 
     it('should keep the rows, and the focus on the Sort menu, once a sort is picked', async () => {
-      followNavigations(resolve(movieListsPath('personal')));
+      followNavigations(movieListsPath('personal'));
       await renderPage();
       await screen.findByRole('heading', { name: FIRST_LIST });
       const { requested } = holdRequest({

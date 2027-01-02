@@ -10,9 +10,9 @@ export async function importWithBrowser<T>(
   { browser, load }: ImportWithBrowserParams<T>,
 ): Promise<T> {
   vi.resetModules();
-  vi.doMock('$app/environment', () => ({ browser }));
+  vi.doMock('$app/env', () => ({ browser }));
   onTestFinished(() => {
-    vi.doUnmock('$app/environment');
+    vi.doUnmock('$app/env');
     vi.resetModules();
   });
 

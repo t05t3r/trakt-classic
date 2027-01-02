@@ -1,4 +1,4 @@
-import type { Navigation } from '@sveltejs/kit';
+import type { Navigation } from '$app/navigation';
 
 type ShownNavigation = Pick<Navigation, 'type' | 'to' | 'complete'>;
 

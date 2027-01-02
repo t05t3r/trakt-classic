@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
-  import type { Pathname } from '$app/types';
   import EpisodeTypeCornerTag from '#lib/components/badges/EpisodeTypeCornerTag.svelte';
   import SectionState from '#lib/components/feedback/SectionState.svelte';
   import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
@@ -49,10 +47,6 @@
       ? { kind: 'empty' }
       : { kind: 'ready', data: entries };
   };
-
-  // Typed as a Pathname, since resolve() rejects the union of paths UrlBuilder.progress returns.
-  const progressHrefOf = (showId: number): Pathname =>
-    UrlBuilder.progress({ show: showId });
 
   const status = $derived(withoutPendingDrops($upNext));
 </script>
@@ -113,7 +107,7 @@
               <!-- Inside a link the bar counts as a range, which names the link by its value alone. -->
               <a
                 class="up-next-progress"
-                href={resolve(progressHrefOf(entry.show.id))}
+                href={UrlBuilder.progress({ show: entry.show.id })}
                 aria-label={label}
               >
                 <EpisodesWatchedBar

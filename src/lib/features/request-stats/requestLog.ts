@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { parseJsonWith } from '#lib/utils/json/parseJsonWith.ts';
 import { safeJsonParse } from '#lib/utils/json/safeJsonParse.ts';
 import { RATE_LIMITED } from '#lib/utils/requests/RATE_LIMITED.ts';

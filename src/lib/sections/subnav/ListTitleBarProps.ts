@@ -1,7 +1,7 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 
 export type ListTitleBarProps = {
   title: string;
-  href: Pathname;
+  href: ResolvedPathname;
   titleId: string;
 };

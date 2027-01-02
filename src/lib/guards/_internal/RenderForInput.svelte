@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { browser } from '$app/environment';
+  import { browser } from '$app/env';
   import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
   import { useMedia } from '#lib/stores/css/useMedia.ts';
   import { useDebouncedValue } from '#lib/stores/useDebouncedValue.ts';

@@ -3,7 +3,8 @@ import type { RowReveal } from './RowReveal.ts';
 
 type RowRevealStepsProps = {
   reveal: RowReveal;
-  setRowCount: (count: number) => void;
+  // A promise when the rows change later.
+  setRowCount: (count: number) => void | Promise<void>;
 };
 
 // Steps from the rows the grid opened, which can be fewer than the count set.

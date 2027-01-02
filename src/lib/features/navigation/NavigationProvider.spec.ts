@@ -1,4 +1,9 @@
-import { afterNavigate, beforeNavigate, replaceState } from '$app/navigation';
+import {
+  afterNavigate,
+  beforeNavigate,
+  goto,
+  onNavigate,
+} from '$app/navigation';
 import { page } from '$app/state';
 import type { ResolvedPathname } from '$app/types';
 import AnchoredPopoverHost from '#test/beds/menus/AnchoredPopoverHost.svelte';
@@ -42,13 +47,20 @@ function navigate(type: 'link' | 'popstate') {
   return state;
 }
 
-function expectAddressBar(path: string, entryState: App.PageState) {
-  const [target, state] = vi.mocked(replaceState).mock.calls.at(0) ?? [];
+function navigateOverScroll(type: 'goto' | 'popstate') {
+  render(NavigationProvider, { props: { children } });
+  fireNavigation(onNavigate, {
+    type,
+    to: '/movies/watched/weekly',
+    scroll: { x: 0, y: 700 },
+  });
+}
 
-  expect(replaceState).toHaveBeenCalledOnce();
-  expect(target).toBe(page.url);
-  expect(target).toHaveProperty('href', `${window.location.origin}${path}`);
-  expect(state).toBe(entryState);
+function expectAddressBar(path: string, entryState: App.PageState) {
+  expect(goto).toHaveBeenCalledExactlyOnceWith(
+    `${window.location.origin}${path}`,
+    { shallow: true, replace: true, state: entryState },
+  );
 }
 
 async function openRankMenu() {
@@ -115,7 +127,7 @@ describe('component: NavigationProvider', () => {
 
     navigate('popstate');
 
-    expect(replaceState).not.toHaveBeenCalled();
+    expect(goto).not.toHaveBeenCalled();
   });
 
   it('should leave the address bar alone after a navigation that is not a history step', () => {
@@ -124,7 +136,19 @@ describe('component: NavigationProvider', () => {
 
     navigate('link');
 
-    expect(replaceState).not.toHaveBeenCalled();
+    expect(goto).not.toHaveBeenCalled();
+  });
+
+  it('should restore the saved scroll on a history step', () => {
+    navigateOverScroll('popstate');
+
+    expect(window.scrollTo).toHaveBeenCalledExactlyOnceWith(0, 700);
+  });
+
+  it('should leave the scroll alone on a navigation that is not a history step', () => {
+    navigateOverScroll('goto');
+
+    expect(window.scrollTo).not.toHaveBeenCalled();
   });
 
   describe('before a navigation', () => {

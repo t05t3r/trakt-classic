@@ -69,8 +69,7 @@ describe('component: CommentsEmpty', () => {
     renderEmpty('en');
 
     expect(link()).toHaveAttribute('data-sveltekit-replacestate');
-    expect(link()).toHaveAttribute('data-sveltekit-noscroll');
-    expect(link()).toHaveAttribute('data-sveltekit-keepfocus');
+    expect(link()).toHaveAttribute('data-sveltekit-reset', 'false');
   });
 
   it('should store no pick when pressed', () => {

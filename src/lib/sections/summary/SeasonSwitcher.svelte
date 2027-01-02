@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import ContainerPage from '#lib/sections/layout/ContainerPage.svelte';
   import { scrollActiveItemIntoView } from '#lib/utils/attachments/scrollActiveItemIntoView.svelte.ts';
   import type { SeasonSwitcherProps } from './SeasonSwitcherProps.ts';
@@ -22,7 +21,7 @@
             >
               <a
                 class="switcher-link"
-                href={resolve(entry.href)}
+                href={entry.href}
                 aria-current={entry.isCurrent ? 'page' : undefined}
               >
                 {entry.label}

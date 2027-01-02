@@ -1,4 +1,4 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import type CaptionTag from '#lib/components/badges/CaptionTag.svelte';
 import * as m from '#lib/features/i18n/messages.ts';
 import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
@@ -8,7 +8,7 @@ type BuiltInList = Readonly<{
   title: () => string;
   description: () => string;
   emptyText: () => string;
-  href: (slug: string) => Pathname;
+  href: (slug: string) => ResolvedPathname;
   // The colour of the list's tag on its row of the lists index.
   tagColor: ComponentProps<typeof CaptionTag>['color'];
   // The list page's flags: each card's rank badge and favourite quick-icon, and the toolbar's watched share.

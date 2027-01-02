@@ -137,7 +137,7 @@ describe('component: NavMenu', () => {
 
   it('should mark no row on an error page', async () => {
     openAt('/users/me/lists/unknown');
-    page.error = { message: 'Not Found' };
+    page.error = { status: 404, message: 'Not Found' };
     render(NavMenuHost);
 
     await fireEvent.click(profileTrigger());

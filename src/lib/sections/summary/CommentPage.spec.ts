@@ -558,7 +558,7 @@ describe('section: CommentPage', () => {
         expect(vi.mocked(goto).mock.calls).toEqual([
           [
             MOVIE_COMMENTS_PATH,
-            { replaceState: true, noScroll: false, keepFocus: false },
+            { replace: true, reset: true },
           ],
         ])
       );
@@ -621,7 +621,7 @@ describe('section: CommentPage', () => {
         expect(vi.mocked(goto).mock.calls).toEqual([
           [
             '/comments/1',
-            { replaceState: true, noScroll: true, keepFocus: true },
+            { replace: true, reset: false },
           ],
         ])
       );

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import { hint } from '#lib/components/tooltip/hint.svelte.ts';
   import * as m from '#lib/features/i18n/messages.ts';
   import { countText } from '#lib/utils/formatting/number/countText.ts';
@@ -32,7 +31,7 @@
 {#if href}
   <a
     class="trakt-count-button"
-    href={resolve(href)}
+    {href}
     aria-label={known ? `${known.figure} ${known.word}` : label}
     {@attach hint(toHint)}
   >

@@ -21,7 +21,7 @@
   // "less" collapses what sits above the buttons, which can carry them out of view;
   // the focus moves without scrolling, so the buttons are brought back here.
   const less = async () => {
-    onless();
+    await onless();
     await scrollIntoViewAfterTick(navigator);
   };
 

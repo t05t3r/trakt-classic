@@ -1,5 +1,6 @@
-import { goto, replaceState } from '$app/navigation';
+import { goto } from '$app/navigation';
 import { page } from '$app/state';
+import { pageState } from '#test/mocks/pageState.svelte.ts';
 import {
   EYE_STATES,
   type EyeState,
@@ -252,7 +253,7 @@ describe('store: useWatchedFilter', () => {
     landNavigations();
     openAt('/shows/silo');
     const { set } = await renderStore(() => useWatchedFilter());
-    replaceState('', state);
+    pageState.current = state;
 
     await set(withEyeStates({ watched: 'hide' }));
 

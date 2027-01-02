@@ -1,4 +1,4 @@
-import { beforeNavigate, goto } from '$app/navigation';
+import { type BeforeNavigate, beforeNavigate, goto } from '$app/navigation';
 import { ConfirmationType } from '#lib/features/confirmation/models/ConfirmationType.ts';
 import { useConfirm } from '#lib/features/confirmation/useConfirm.ts';
 import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
@@ -7,7 +7,6 @@ import { createFocusRetention } from '#lib/utils/focus/createFocusRetention.ts';
 import { firstTabbable } from '#lib/utils/focus/firstTabbable.ts';
 import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
 import { isShallowEqual } from '#lib/utils/object/isShallowEqual.ts';
-import type { BeforeNavigate } from '@sveltejs/kit';
 import {
   BehaviorSubject,
   distinctUntilChanged,
@@ -87,7 +86,6 @@ function isLeaving(
 function retry(navigation: BeforeNavigate): void {
   // Through the history again: a goto would add an entry instead.
   if (navigation.type === 'popstate') return history.go(navigation.delta);
-  // oxvelte-disable-next-line svelte/no-navigation-without-resolve -- a navigation's URL is resolved
   if (navigation.to) goto(navigation.to.url).catch(NOOP_FN);
 }
 

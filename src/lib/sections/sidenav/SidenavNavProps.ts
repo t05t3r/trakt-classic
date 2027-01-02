@@ -1,11 +1,11 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import type { Snippet } from 'svelte';
 
 export type SidenavNavItem = {
   label: string;
   // Muted text read after the label.
   detail?: string;
-  href: Pathname;
+  href: ResolvedPathname;
   selected: boolean;
   // Whether the link replaces the history entry rather than adding one.
   replaceState?: boolean;

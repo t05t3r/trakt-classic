@@ -1,5 +1,5 @@
 import { Theme } from '#lib/features/theme/models/Theme.ts';
-import type { Handle } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
 
 const THEME_PLACEHOLDER = '%theme.current%';
 

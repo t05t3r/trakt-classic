@@ -1,12 +1,11 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import type { OnwardLinkProps } from './OnwardLinkProps.ts';
   import SeeMoreIcon from './SeeMoreIcon.svelte';
 
   const { href, label }: OnwardLinkProps = $props();
 </script>
 
-<a class="trakt-onward-link" href={resolve(href)}>
+<a class="trakt-onward-link" {href}>
   {label}
   <SeeMoreIcon />
 </a>

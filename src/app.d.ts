@@ -135,8 +135,6 @@ declare global {
     href: string | Nil;
     target?: '_blank' | '_self' | '_parent' | '_top';
     rel?: string;
-    noscroll?: boolean;
-    replacestate?: boolean;
 
     // FIXME: make mandatory
     label?: string;

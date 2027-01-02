@@ -1,5 +1,4 @@
 import { goto } from '$app/navigation';
-import { resolve } from '$app/paths';
 import type { ResolvedPathname } from '$app/types';
 import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { POPULAR_LISTS_URL } from '#mocks/data/lists/POPULAR_LISTS_URL.ts';
@@ -631,7 +630,7 @@ describe('section: SearchResultsPage', () => {
       const { container } = await renderReady('?query=silo');
       const second = holdRequest({ method: 'get', url: SEARCH_URL });
 
-      await goto(resolve('/search?query=silo&page=2'));
+      await goto('/search?query=silo&page=2');
       await second.requested;
 
       expect(countOf(container)).toBe('80 results');
@@ -653,7 +652,7 @@ describe('section: SearchResultsPage', () => {
         const { container } = await renderReady('?query=silo');
         const other = holdRequest({ method: 'get', url: SEARCH_URL });
 
-        await goto(resolve(href));
+        await goto(href);
         await other.requested;
 
         expect(countOf(container)).toBeUndefined();
@@ -665,7 +664,7 @@ describe('section: SearchResultsPage', () => {
       serveResults({ pageCount: 3, itemCount: 80 });
       const { container } = await renderReady('?query=silo');
 
-      await goto(resolve('/search'));
+      await goto('/search');
 
       expect(await screen.findByText(PROMPT)).toBeInTheDocument();
       expect(countOf(container)).toBeUndefined();
@@ -725,7 +724,7 @@ describe('section: SearchResultsPage', () => {
       await userEvent.type(shown, ' draft');
       serveResults({ page: 2, pageCount: 3 });
 
-      await goto(resolve('/search?query=silo&page=2'));
+      await goto('/search?query=silo&page=2');
       await screen.findAllByRole('link', { name: 'Previous page' });
 
       expect(field()).toBe(shown);
@@ -743,7 +742,7 @@ describe('section: SearchResultsPage', () => {
         await userEvent.type(shown, ' draft');
         serveResults({ body: [] });
 
-        await goto(resolve(`/search/${type}?query=silo`));
+        await goto(`/search/${type}?query=silo`);
         await waitForLateRequests();
 
         expect(screen.getByText('No results for “silo”.')).toBeInTheDocument();
@@ -767,7 +766,7 @@ describe('section: SearchResultsPage', () => {
       const { hooks } = await renderReady('?query=silo');
       await userEvent.click(recentToggle());
 
-      await goto(resolve(href));
+      await goto(href);
       await (await hooks)();
 
       expect(recentToggle()).toHaveAttribute('aria-expanded', 'false');
@@ -851,7 +850,7 @@ describe('section: SearchResultsPage', () => {
       const { hooks } = await renderReady('?query=silo');
       await removeRecent('silo');
 
-      await goto(resolve('/search?query=silo&page=2'));
+      await goto('/search?query=silo&page=2');
       await (await hooks)();
 
       expect(recentLabels()).toEqual(['devs in Shows']);
@@ -862,9 +861,9 @@ describe('section: SearchResultsPage', () => {
       const { hooks } = await renderReady('?query=silo');
       await removeRecent('silo');
 
-      await goto(resolve('/search/shows?query=silo'));
+      await goto('/search/shows?query=silo');
       await (await hooks)();
-      await goto(resolve('/search?query=silo'));
+      await goto('/search?query=silo');
       await (await hooks)();
 
       expect(recentLabels()).toEqual(['silo', 'silo in Shows']);

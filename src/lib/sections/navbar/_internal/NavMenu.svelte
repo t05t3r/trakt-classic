@@ -1,6 +1,5 @@
 <script lang="ts" generics="K extends string">
   import { afterNavigate } from '$app/navigation';
-  import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import MenuRow from '#lib/components/menus/MenuRow.svelte';
   import { selectedNavItem } from '#lib/features/navigation/selectedNavItem.ts';
@@ -147,7 +146,7 @@
     {#each items as item (item.key)}
       <a
         {...row}
-        href={resolve(item.route)}
+        href={item.route}
         aria-current={item.key === selected ? 'page' : undefined}
       >
         <MenuRow variant="nav" checked={item.key === selected}>

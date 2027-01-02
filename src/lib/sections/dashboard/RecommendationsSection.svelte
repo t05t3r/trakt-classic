@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Pathname } from '$app/types';
+  import type { ResolvedPathname } from '$app/types';
   import SectionState from '#lib/components/feedback/SectionState.svelte';
   import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
   import SeeMoreLink from '#lib/components/headers/SeeMoreLink.svelte';
@@ -31,7 +31,7 @@
   type RecommendationColumn = {
     title: string;
     icon: Icon;
-    seeMore: { href: Pathname; context: string };
+    seeMore: { href: ResolvedPathname; context: string };
     status: SectionStatus<ReadonlyArray<RecommendationCard>>;
     reveal: {
       get: () => RowReveal | undefined;

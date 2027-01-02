@@ -1,5 +1,4 @@
 import { goto } from '$app/navigation';
-import { resolve } from '$app/paths';
 import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
 import { HERETIC_ADDRESS } from '#mocks/data/movies/HERETIC_ADDRESS.ts';
@@ -448,7 +447,7 @@ describe('section: PeoplePage', () => {
       await userEvent.click(screen.getByRole('button', { name: 'more' }));
 
       // As the router moves: the URL and the address together.
-      await goto(resolve(MATRIX_PATH));
+      await goto(MATRIX_PATH);
       await rerender({ address: MATRIX_ADDRESS });
 
       await screen.findByRole('button', { name: 'Actors: Cast 140' });

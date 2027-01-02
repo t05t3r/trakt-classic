@@ -1,4 +1,4 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import * as m from '#lib/features/i18n/messages.ts';
 import { FIRST_PAGE } from '#lib/utils/FIRST_PAGE.ts';
 import type { PrevNextNavProps } from './PrevNextNavProps.ts';
@@ -6,7 +6,7 @@ import type { PrevNextNavProps } from './PrevNextNavProps.ts';
 type PageStepsParams = {
   // The total is undefined until a read has given it.
   pages: Readonly<{ current: number; total: number | undefined }>;
-  hrefOf: (page: number) => Pathname;
+  hrefOf: (page: number) => ResolvedPathname;
 };
 
 // The steps to the pages either side, a side with no page keeping its label.

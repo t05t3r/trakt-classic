@@ -12,7 +12,7 @@
     "svelte/no-immutable-reactive-statements": "error",
     "svelte/no-inner-declarations": "error",
     "svelte/no-inspect": "error",
-    "svelte/no-navigation-without-resolve": "error",
+    "svelte/no-navigation-without-resolve": "off",
     "svelte/no-not-function-handler": "error",
     "svelte/no-object-in-text-mustaches": "error",
     "svelte/no-raw-special-elements": "error",

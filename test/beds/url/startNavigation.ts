@@ -1,7 +1,7 @@
 import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
 import { navigationTargetOf } from '#test/beds/url/_internal/navigationTargetOf.ts';
 import { navigating } from '#test/mocks/navigating.svelte.ts';
-import type { NavigationType } from '@sveltejs/kit';
+import type { NavigationType } from '$app/navigation';
 import { onTestFinished } from 'vitest';
 
 // The mocked `navigating` shows a navigation in flight, to `path` when given, until the spec lands or cancels it.

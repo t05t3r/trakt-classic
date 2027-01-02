@@ -1,7 +1,7 @@
 import { mountElement } from '#test/beds/dom/mountElement.ts';
 import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
 import { stubScrollIntoView } from '#test/beds/scroll/stubScrollIntoView.ts';
-import { render, screen } from '@testing-library/svelte';
+import { render, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { type ComponentProps, tick } from 'svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -41,6 +41,19 @@ describe('component: LoadMore', () => {
 
     expect(onless).toHaveBeenCalledOnce();
     expect(onmore).toHaveBeenCalledOnce();
+  });
+
+  it('should scroll its controls into view once less has landed', async () => {
+    const scrollIntoView = stubScrollIntoView();
+    const landed = Promise.withResolvers<void>();
+    renderLoadMore({ onless: () => landed.promise });
+
+    await userEvent.click(screen.getByRole('button', { name: 'less' }));
+    await waitNegativeClaim();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    landed.resolve();
+
+    await waitFor(() => expect(scrollIntoView).toHaveBeenCalledOnce());
   });
 
   it('should hide less at its limit', () => {

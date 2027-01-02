@@ -1,18 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { match } from './searchType.ts';
+import { matchParam } from '#test/beds/url/matchParam.ts';
+import { params } from './params.ts';
 
 describe('param: searchType', () => {
   it.each(['shows', 'movies', 'people', 'lists'])(
     'should accept the type %s',
     (param) => {
-      expect(match(param)).toBe(true);
+      expect(matchParam(params.searchType, param)).toBe(true);
     },
   );
 
   it.each(['', 'media', 'episodes', 'show', 'users', 'Shows'])(
     "should reject '%s'",
     (param) => {
-      expect(match(param)).toBe(false);
+      expect(matchParam(params.searchType, param)).toBe(false);
     },
   );
 });

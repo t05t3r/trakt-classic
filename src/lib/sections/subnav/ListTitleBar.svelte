@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import SectionHeader from '#lib/components/headers/SectionHeader.svelte';
   import ContainerPage from '#lib/sections/layout/ContainerPage.svelte';
   import type { ListTitleBarProps } from './ListTitleBarProps.ts';
@@ -8,7 +7,7 @@
 </script>
 
 {#snippet titleLink()}
-  <a class="list-title-link" href={resolve(href)}>{title}</a>
+  <a class="list-title-link" {href}>{title}</a>
 {/snippet}
 
 <div class="trakt-list-title-bar">

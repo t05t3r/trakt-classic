@@ -1,16 +1,16 @@
+import type { GotoOptions } from '$app/navigation';
 import { vi } from 'vitest';
 
 vi.mock('$app/navigation', async () => {
   const { pageState } = await import('#test/mocks/pageState.svelte.ts');
   return {
-    goto: vi.fn(function () {
-      return Promise.resolve();
+    // A shallow one's state lands after the call, and the URL stays, as with the '' the app passes.
+    goto: vi.fn(async function (_url: string | URL, options?: GotoOptions) {
+      await Promise.resolve();
+      if (options?.shallow) pageState.current = options.state ?? {};
     }),
     beforeNavigate: vi.fn(function () {}),
     afterNavigate: vi.fn(function () {}),
-    // The state lands and the URL stays, as with the '' the app passes.
-    replaceState: vi.fn(function (_url: string | URL, state: App.PageState) {
-      pageState.current = state;
-    }),
+    onNavigate: vi.fn(function () {}),
   };
 });

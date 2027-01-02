@@ -1,4 +1,4 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import type { QuickActionsTarget } from '#lib/features/media-actions/components/QuickActionsProps.ts';
 import type { Title } from '#lib/features/summary/stores/useTitle.ts';
 import type { InfoSection } from '#lib/sections/summary/InfoSection.ts';
@@ -8,7 +8,7 @@ import type { Snippet } from 'svelte';
 export type TitleSubPageInfo = {
   // The sidebar's one entry.
   entry: Pick<InfoSection, 'id' | 'label' | 'count'> & {
-    href: Pathname;
+    href: ResolvedPathname;
     isCurrent?: boolean;
   };
   // Takes the element whose Escape closes the toolbar's panel.

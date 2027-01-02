@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import { navigating, page } from '$app/state';
   import { sessionExpired } from '#lib/features/auth/sessionExpired.ts';
   import { submitLogout } from '#lib/features/auth/submitLogout.ts';
@@ -42,12 +41,10 @@
         // `page.url` still holds the page being left while a navigation's `load` runs.
         const { pathname, search } = navigating.to?.url ?? page.url;
         window.location.assign(
-          resolve(
-            UrlBuilder.landing({
-              returnTo: `${pathname}${search}`,
-              error: 'expired',
-            }),
-          ),
+          UrlBuilder.landing({
+            returnTo: `${pathname}${search}`,
+            error: 'expired',
+          }),
         );
       }),
       // A back/forward cache restore would bring the expired page back as it was.

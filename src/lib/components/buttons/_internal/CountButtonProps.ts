@@ -1,5 +1,5 @@
 import type { CountUnit } from '#lib/utils/formatting/number/countText.ts';
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import type { Snippet } from 'svelte';
 
 export type CountButtonProps = {
@@ -10,5 +10,5 @@ export type CountButtonProps = {
   // Names the count while it has no figure.
   label: string;
   // With none, the count leads nowhere and takes no focus.
-  href?: Pathname;
+  href?: ResolvedPathname;
 };

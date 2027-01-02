@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { match } from './summarySlug.ts';
+import { matchParam } from '#test/beds/url/matchParam.ts';
+import { params } from './params.ts';
 
 describe('param: summarySlug', () => {
   it.each([
@@ -15,13 +16,13 @@ describe('param: summarySlug', () => {
     'collected',
     'updates',
   ])('should reject the list %s', (list) => {
-    expect(match(list)).toBe(false);
+    expect(matchParam(params.summarySlug, list)).toBe(false);
   });
 
   it.each(['x%2F..%2Fusers', 'x/../users', 'From', ''])(
     "should reject '%s'",
     (param) => {
-      expect(match(param)).toBe(false);
+      expect(matchParam(params.summarySlug, param)).toBe(false);
     },
   );
 
@@ -33,6 +34,6 @@ describe('param: summarySlug', () => {
     '3f2b8c1e-5d47-4a90-8e6b-0c9d7f21a354',
     'heretic_2024',
   ])('should accept the title slug %s', (slug) => {
-    expect(match(slug)).toBe(true);
+    expect(matchParam(params.summarySlug, slug)).toBe(true);
   });
 });

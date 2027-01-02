@@ -1,3 +1,4 @@
+import type { ReadonlyURL } from '$app/state';
 import * as m from '#lib/features/i18n/messages.ts';
 import {
   AllCalendarTabSchema,
@@ -17,7 +18,7 @@ type CalendarNavParams = {
   view: CalendarView;
   segment: string | undefined;
   // The page the links stand on.
-  url: URL;
+  url: ReadonlyURL;
 };
 
 type CalendarNavGroup = SidenavNavProps & { target: CalendarTarget };

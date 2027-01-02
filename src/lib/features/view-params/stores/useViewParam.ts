@@ -1,6 +1,6 @@
 import { goto } from '$app/navigation';
-import { page } from '$app/state';
-import { queueNavigation } from '#lib/features/view-params/queueNavigation.svelte.ts';
+import { page, type ReadonlyURL } from '$app/state';
+import { queueNavigation } from '#lib/utils/navigation/queueNavigation.svelte.ts';
 import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
 import { isShallowEqual } from '#lib/utils/object/isShallowEqual.ts';
 import {
@@ -42,7 +42,7 @@ function accepts(values: ViewParamValuesSpec, value: string): boolean {
 
 function readValues<S extends ViewParamSpec>(
   spec: S,
-  url: URL,
+  url: ReadonlyURL,
 ): ViewParamValues<S> {
   return Object.fromEntries(
     Object.entries(spec).map(([key, { values, fallback }]) => {
@@ -52,12 +52,12 @@ function readValues<S extends ViewParamSpec>(
   ) as ViewParamValues<S>;
 }
 
-const REPLACE = { replaceState: true, noScroll: true, keepFocus: true };
+const REPLACE = { replace: true, reset: false };
 
 // Built when its replace runs, so an updater reads the values earlier sets leave.
 type PendingWrite = Readonly<{
   pathname: string;
-  writeAt: (url: URL) => SearchParamWrite;
+  writeAt: (url: ReadonlyURL) => SearchParamWrite;
   // Keeps the history entry's state, which a replace drops.
   keepsState: boolean;
 }>;
@@ -80,7 +80,7 @@ function toParamWrite(
 
 // A null write removes its key, which searchParams then reads as null.
 function holdsWrite(
-  { url, write }: { url: URL; write: SearchParamWrite },
+  { url, write }: { url: ReadonlyURL; write: SearchParamWrite },
 ): boolean {
   return Object.entries(write).every(([key, value]) =>
     url.searchParams.get(key) === value
@@ -96,7 +96,6 @@ function replacePending(): Promise<void> | undefined {
   if (holdsWrite({ url: page.url, write })) return;
 
   return goto(
-    // oxvelte-disable-next-line svelte/no-navigation-without-resolve -- a copy of page.url is resolved
     withSearchParams({ url: page.url, params: write }),
     next.keepsState ? { ...REPLACE, state: page.state } : REPLACE,
   );

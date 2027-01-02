@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import type { MarkdownNode } from './_internal/MarkdownNode.ts';
   import { toMarkdownNodes } from './_internal/toMarkdownNodes.ts';
   import type { MarkdownBodyProps } from './MarkdownBodyProps.ts';
@@ -40,7 +39,7 @@
     {:else if node.kind === 'link'}
       {const ownPath = $derived(toOwnPath?.(node.href))}
       {#if ownPath}
-        <a class="markdown-link markdown-own-link" href={resolve(ownPath)}>
+        <a class="markdown-link markdown-own-link" href={ownPath}>
           {@render renderNodes(node.children)}
         </a>
       {:else}

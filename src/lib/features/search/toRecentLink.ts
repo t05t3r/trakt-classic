@@ -1,3 +1,4 @@
+import type { ReadonlyURL } from '$app/state';
 import * as m from '#lib/features/i18n/messages.ts';
 import { SEARCH_TYPE_LABELS } from './SEARCH_TYPE_LABELS.ts';
 import type { RecentSearch } from './stores/useRecentSearches.ts';
@@ -13,7 +14,7 @@ export type RecentLink = SearchLink & {
 
 export function toRecentLink(
   { term, type }: RecentSearch,
-  url: URL,
+  url: ReadonlyURL,
 ): RecentLink {
   const detail = type === 'media'
     ? undefined

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import LazyImage from '#lib/features/image/components/LazyImage.svelte';
   import * as m from '#lib/features/i18n/messages.ts';
   import { toTargetKey } from '#lib/features/media-actions/toTargetKey.ts';
@@ -30,7 +29,7 @@
 <div class="trakt-summary-poster-image">
   <!-- The label gives the poster's name while the image is hidden: only the placeholder shows, or the load failed. -->
   {#if href}
-    <a class={posterClass} href={resolve(href)} aria-label={posterName}>
+    <a class={posterClass} {href} aria-label={posterName}>
       {@render image()}
     </a>
   {:else}

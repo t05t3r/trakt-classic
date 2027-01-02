@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import DroppedBadge from '#lib/components/badges/DroppedBadge.svelte';
   import LazyImage from '#lib/features/image/components/LazyImage.svelte';
   import * as m from '#lib/features/i18n/messages.ts';
@@ -43,7 +42,7 @@
   <!-- The title beside it links to the same page. -->
   <a
     class="row-poster"
-    href={resolve(showHref)}
+    href={showHref}
     tabindex="-1"
     aria-hidden="true"
     data-grid-column
@@ -70,7 +69,7 @@
         <div class="row-title">
           <div class="row-name">
             <h3 id={titleId} class="row-heading">
-              <a class="row-show-link ellipsis" href={resolve(showHref)}>
+              <a class="row-show-link ellipsis" href={showHref}>
                 {row.show.title}
               </a>
             </h3>

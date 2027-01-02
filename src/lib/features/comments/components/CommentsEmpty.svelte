@@ -31,11 +31,9 @@
     })}
     <a
       class="comments-empty-link"
-      // oxvelte-disable-next-line svelte/no-navigation-without-resolve -- built from the page's own URL
       href={everyLanguageHref}
       data-sveltekit-replacestate
-      data-sveltekit-noscroll
-      data-sveltekit-keepfocus
+      data-sveltekit-reset={false}
       {@attach holdPressedFocus(() => fallback)}
     >{m.link_text_comments_all_languages()}</a>
   {/if}

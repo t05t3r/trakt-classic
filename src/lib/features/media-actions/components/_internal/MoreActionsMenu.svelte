@@ -1,6 +1,5 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import { resolve } from '$app/paths';
   import ActionSideIcon from '#lib/components/buttons/ActionSideIcon.svelte';
   import DateTimePopover from '#lib/components/forms/DateTimePopover.svelte';
   import Menu from '#lib/components/menus/Menu.svelte';
@@ -56,7 +55,7 @@
 
   // The row fires and forgets, so a failed push settles quietly.
   const openHistory = () =>
-    goto(resolve(UrlBuilder.history.item(target))).catch(NOOP_FN);
+    goto(UrlBuilder.history.item(target)).catch(NOOP_FN);
 </script>
 
 {#if hasRows}

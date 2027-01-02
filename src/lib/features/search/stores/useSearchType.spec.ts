@@ -1,6 +1,5 @@
 import { goto } from '$app/navigation';
-import { resolve } from '$app/paths';
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import type { SearchType } from '#lib/requests/models/SearchType.ts';
 import { collectStates } from '#test/beds/store/collectStates.ts';
 import { readKnown } from '#test/beds/store/readKnown.ts';
@@ -42,8 +41,8 @@ describe('store: useSearchType', () => {
       return type;
     }
 
-    async function land(path: Pathname) {
-      await goto(resolve(path));
+    async function land(path: ResolvedPathname) {
+      await goto(path);
       await tick();
     }
 

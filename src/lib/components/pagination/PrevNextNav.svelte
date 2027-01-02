@@ -1,24 +1,19 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import * as m from '#lib/features/i18n/messages.ts';
   import IconArrowLeft from '@tabler/icons-svelte/icons/arrow-left';
   import IconArrowRight from '@tabler/icons-svelte/icons/arrow-right';
   import PaginationStep from './_internal/PaginationStep.svelte';
   import type { PrevNextNavProps } from './PrevNextNavProps.ts';
-  import type { StepLink } from './StepLink.ts';
 
   const { prev, next }: PrevNextNavProps = $props();
-
-  const hrefOf = (step: StepLink) =>
-    step.href === null ? null : resolve(step.href);
 </script>
 
 <nav class="trakt-prev-next-nav" aria-label={m.label_pagination_navigation()}>
-  <PaginationStep href={hrefOf(prev)} class="prev-next-step">
+  <PaginationStep href={prev.href} class="prev-next-step">
     <IconArrowLeft class="prev-next-icon trakt-icon-directional" aria-hidden="true" />
     {prev.label}
   </PaginationStep>
-  <PaginationStep href={hrefOf(next)} class="prev-next-step">
+  <PaginationStep href={next.href} class="prev-next-step">
     {next.label}
     <IconArrowRight class="prev-next-icon trakt-icon-directional" aria-hidden="true" />
   </PaginationStep>

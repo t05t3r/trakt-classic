@@ -1,6 +1,8 @@
+import type { ReadonlyURL } from '$app/state';
+
 export type PaginationProps = {
   current: number;
   total: number;
-  url: URL;
+  url: ReadonlyURL;
   label?: string;
 };

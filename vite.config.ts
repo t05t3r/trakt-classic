@@ -1,10 +1,13 @@
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
+import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { svelteTesting } from '@testing-library/svelte/vite';
 import { Environment } from '@trakt/api';
 import { join } from 'node:path';
 import process from 'node:process';
 import { defineConfig } from 'vite';
+import { csp } from './csp.config.ts';
 import pkg from './package.json' with { type: 'json' };
 const TRAKT_TARGET_ENVIRONMENT = Environment.production;
 
@@ -36,7 +39,15 @@ export default defineConfig(({ mode }) => ({
   },
 
   plugins: [
-    sveltekit(),
+    sveltekit({
+      preprocess: vitePreprocess(),
+      adapter: adapter({ out: 'build', precompress: true }),
+      csp,
+      serviceWorker: { register: false },
+      paths: { relative: false },
+      // Its own folder, since a test run overwrites the environment a running dev server reads.
+      outDir: process.env.VITEST ? '.svelte-kit/test' : '.svelte-kit',
+    }),
     paraglideVitePlugin({
       project: './i18n/project.inlang',
       outdir: './src/lib/paraglide',

@@ -1,7 +1,14 @@
-import type { afterNavigate, beforeNavigate } from '$app/navigation';
+import type {
+  afterNavigate,
+  beforeNavigate,
+  onNavigate,
+} from '$app/navigation';
 import { vi } from 'vitest';
 
-export type NavigationHook = typeof beforeNavigate | typeof afterNavigate;
+export type NavigationHook =
+  | typeof beforeNavigate
+  | typeof onNavigate
+  | typeof afterNavigate;
 
 type Ending = { complete: Promise<void>; cancel: () => void };
 

@@ -1,5 +1,4 @@
-import { beforeNavigate } from '$app/navigation';
-import type { BeforeNavigate } from '@sveltejs/kit';
+import { type BeforeNavigate, beforeNavigate } from '$app/navigation';
 
 // A view param written in place, such as the eye menu's own toggle.
 const isInPlaceWrite = ({ type, from, to }: BeforeNavigate) =>

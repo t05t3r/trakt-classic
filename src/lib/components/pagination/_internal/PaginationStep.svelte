@@ -14,7 +14,6 @@
 {:else}
   <a
     class={className}
-    // oxvelte-disable-next-line svelte/no-navigation-without-resolve -- it arrives resolved
     {href}
     aria-label={label}
     {@attach hint(() => (label ? { content: label } : undefined))}

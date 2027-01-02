@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import OutlineBadge from '#lib/components/badges/OutlineBadge.svelte';
   import { hint } from '#lib/components/tooltip/hint.svelte.ts';
   import * as m from '#lib/features/i18n/messages.ts';
@@ -53,7 +52,7 @@
       <!-- Keeps this season's label in line with the toggled ones. -->
       <span class="season-toggle-placeholder" aria-hidden="true"></span>
     {/if}
-    <a class="season-link" href={resolve(href)}>{seasonLabel(progress.number)}</a>
+    <a class="season-link" {href}>{seasonLabel(progress.number)}</a>
     {#if progress.title}
       <span class="season-title ellipsis">{progress.title}</span>
     {/if}

@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { navigating } from '$app/state';
 import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
 

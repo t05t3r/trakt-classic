@@ -1,4 +1,4 @@
-import { page } from '$app/state';
+import { page, type ReadonlyURL } from '$app/state';
 import type { ResolvedPathname } from '$app/types';
 import { landNavigations } from '#test/beds/url/landNavigations.ts';
 import { openAt } from '#test/beds/url/openAt.ts';
@@ -13,7 +13,7 @@ export function followNavigations(
 ): void {
   openAt(`${pathname}${search}`);
   let current = $state.raw(windowUrl());
-  const url = vi.spyOn<{ url: URL }, 'url'>(page, 'url', 'get')
+  const url = vi.spyOn<{ url: ReadonlyURL }, 'url'>(page, 'url', 'get')
     .mockImplementation(() => current);
   landNavigations({
     onLanded: () => {

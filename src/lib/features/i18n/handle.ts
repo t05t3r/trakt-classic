@@ -5,7 +5,7 @@ import {
   overwriteServerAsyncLocalStorage,
 } from '#lib/paraglide/runtime.js';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { Handle } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
 
 const LANG_PLACEHOLDER = '%paraglide.lang%';
 const DIRECTION_PLACEHOLDER = '%paraglide.textDirection%';

@@ -1,4 +1,4 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import type { Snippet } from 'svelte';
 import type { PosterCardMedia } from './PosterCardProps.ts';
 
@@ -9,10 +9,10 @@ export type FanartCardMedia = Extract<
 
 export type FanartCardProps = {
   media: FanartCardMedia;
-  href: Pathname;
+  href: ResolvedPathname;
   droppedAt?: Date;
   // Links an episode's show name, which is plain text without it.
-  showHref?: Pathname;
+  showHref?: ResolvedPathname;
   image: Snippet;
   // The tag line above the titles.
   caption?: Snippet;

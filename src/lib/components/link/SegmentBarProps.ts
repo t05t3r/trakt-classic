@@ -1,4 +1,4 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import type { Snippet } from 'svelte';
 
 export type SegmentBarProps = {
@@ -9,7 +9,7 @@ export type SegmentBarProps = {
   // `true` for a current part that is no page of its own; `page` by default.
   currentAs?: 'page' | 'true';
   // The first alone of them shortens where the bar has too little room; one with no address is plain text.
-  links: ReadonlyArray<{ href?: Pathname; label: string }>;
+  links: ReadonlyArray<{ href?: ResolvedPathname; label: string }>;
   // After the links and outside their navigation, inside the frame.
   end?: Snippet;
 };

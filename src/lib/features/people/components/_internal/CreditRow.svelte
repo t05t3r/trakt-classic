@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import CaptionTag from '#lib/components/badges/CaptionTag.svelte';
   import DroppedBadge from '#lib/components/badges/DroppedBadge.svelte';
   import OutlineBadge from '#lib/components/badges/OutlineBadge.svelte';
@@ -57,7 +56,7 @@
 <div class={['trakt-credit-row', { 'is-dropped': droppedAt != null }]}>
   <div class="credit-poster">
     <!-- The title links to the same page. -->
-    <a href={resolve(card.href)} tabindex="-1" aria-hidden="true">
+    <a href={card.href} tabindex="-1" aria-hidden="true">
       <LazyImage src={media.poster.url.thumb} alt="" kind="poster" />
       {#if droppedAt}
         <DroppedBadge {droppedAt} size="sm" />
@@ -67,7 +66,7 @@
   </div>
   <div class="credit-text">
     <p class="credit-line">
-      <a class="credit-title ellipsis" href={resolve(card.href)}>{media.title}</a>
+      <a class="credit-title ellipsis" href={card.href}>{media.title}</a>
       {#if media.year}
         <span class="credit-year">{media.year}</span>
       {/if}

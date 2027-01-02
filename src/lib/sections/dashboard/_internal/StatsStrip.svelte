@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import HumanizedMinutes from '#lib/components/stats/HumanizedMinutes.svelte';
   import * as m from '#lib/features/i18n/messages.ts';
   import { useQuery } from '#lib/features/query/useQuery.ts';
@@ -54,33 +53,33 @@
           <!-- The figures beside it link to the same page. -->
           <a
             class="stats-link stats-icon"
-            href={resolve(EPISODES_HISTORY)}
+            href={EPISODES_HISTORY}
             tabindex="-1"
             aria-hidden="true"
           >
             <IconDeviceTvOld class="stats-glyph" />
           </a>
-          <a class="stats-link" href={resolve(EPISODES_HISTORY)}>
+          <a class="stats-link" href={EPISODES_HISTORY}>
             {@render minutes(stats?.episodes.minutes)}
             {m.text_dashboard_stats_watched()}
           </a>
           <br />
-          <a class="stats-link" href={resolve(EPISODES_HISTORY)}>
+          <a class="stats-link" href={EPISODES_HISTORY}>
             {@render figure(stats?.episodes.watched)}
             {countText.word({ count: stats?.episodes.watched, unit: 'episodes' })}
           </a>
-          {m.text_bracketed_value_open()}<a class="stats-link" href={resolve(EPISODES_HISTORY)}>
+          {m.text_bracketed_value_open()}<a class="stats-link" href={EPISODES_HISTORY}>
             {@render figure(stats?.episodes.plays)}
             {countText.word({ count: stats?.episodes.plays, unit: 'plays' })}
           </a>
-          <a class="stats-link" href={resolve(SHOWS_HISTORY)}>
+          <a class="stats-link" href={SHOWS_HISTORY}>
             {m.text_dashboard_stats_of()}
             {@render figure(stats?.shows.watched)}
             {countText.word({ count: stats?.shows.watched, unit: 'shows' })}</a>{m.text_bracketed_value_close()}
         </div>
 
         <div class="stats-cell">
-          <a class="stats-link" href={resolve(MOVIES_HISTORY)}>
+          <a class="stats-link" href={MOVIES_HISTORY}>
             <span class="stats-icon"><IconMovie class="stats-glyph" /></span>
             {@render minutes(stats?.movies.minutes)}
             {m.text_dashboard_stats_watched()}

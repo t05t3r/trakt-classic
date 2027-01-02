@@ -1,3 +1,4 @@
+import type { ReadonlyURL } from '$app/state';
 import * as m from '#lib/features/i18n/messages.ts';
 import { SEARCH_TYPE_LABELS } from '#lib/features/search/SEARCH_TYPE_LABELS.ts';
 import type {
@@ -15,7 +16,7 @@ type ToViewAllParams = {
   // The values of the reading that holds the section.
   values: SuggestionsValues;
   // The page the link stands on.
-  url: URL;
+  url: ReadonlyURL;
 };
 
 // The link under a section to the page of all it holds, or none where no page lists it.

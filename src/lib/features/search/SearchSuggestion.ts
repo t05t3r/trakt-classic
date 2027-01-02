@@ -1,11 +1,11 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import type { ImageUrl } from '#lib/requests/models/ImageUrlSchema.ts';
 
 export type SearchSuggestion = Readonly<{
   key: string;
   // Gives the row its type tag.
   kind: 'movie' | 'show' | 'person' | 'list' | 'official';
-  href: Pathname;
+  href: ResolvedPathname;
   title: string;
   year?: number;
   image: ImageUrl | undefined;

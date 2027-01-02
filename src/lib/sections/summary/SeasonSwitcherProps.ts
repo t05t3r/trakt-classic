@@ -1,8 +1,8 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 
 export type SwitcherEntry = {
   label: string;
-  href: Pathname;
+  href: ResolvedPathname;
   isCurrent: boolean;
 };
 

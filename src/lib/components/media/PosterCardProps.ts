@@ -1,4 +1,4 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import type { Snippet } from 'svelte';
 
 export type PosterCardMedia =
@@ -26,7 +26,7 @@ export type PosterCardSubtitles =
   }
   // The show line, on a season or episode card, leaves room for one more.
   | {
-    showHref?: Pathname;
+    showHref?: ResolvedPathname;
     showLead?: Snippet;
     subtitle?: never;
     lines?: readonly [Snippet];
@@ -35,7 +35,7 @@ export type PosterCardSubtitles =
 export type PosterCardProps =
   & {
     media: PosterCardMedia;
-    href: Pathname;
+    href: ResolvedPathname;
     droppedAt?: Date;
     image: Snippet;
     // A last dimmer line in the card's tooltip.

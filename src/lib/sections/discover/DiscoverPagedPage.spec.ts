@@ -1,5 +1,4 @@
 import { goto } from '$app/navigation';
-import { resolve } from '$app/paths';
 import { DISCOVER_LISTS } from '#mocks/data/discover/DISCOVER_LISTS.ts';
 import { WATCHED_WEEKLY } from '#mocks/data/discover/WATCHED_WEEKLY.ts';
 import { MOVIE_TRENDING_URL } from '#mocks/data/movies/MOVIE_TRENDING_URL.ts';
@@ -150,7 +149,7 @@ describe('section: DiscoverPagedPage', () => {
       await open();
       const nextPage = holdRequest({ method: 'get', url: MOVIE_TRENDING_URL });
 
-      await goto(resolve('/movies/trending?page=3'));
+      await goto('/movies/trending?page=3');
       await nextPage.requested;
 
       expect(hrefsOf('Next page')).toEqual(['/movies/trending?page=4']);
@@ -162,7 +161,7 @@ describe('section: DiscoverPagedPage', () => {
     await renderSecondPage();
     failOnce(MOVIE_TRENDING_URL);
 
-    await goto(resolve('/movies/trending?page=3'));
+    await goto('/movies/trending?page=3');
     await screen.findByRole('button', { name: 'Retry' });
 
     expect(screen.queryAllByRole('link', { name: 'Next page' })).toEqual([]);

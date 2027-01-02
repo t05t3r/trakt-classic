@@ -73,7 +73,6 @@
           <li class="pagination-item">
             <a
               class="pagination-entry"
-              // oxvelte-disable-next-line svelte/no-navigation-without-resolve -- built from the page's own URL
               href={hrefTo(slot.page)}
               aria-current={slot.page === shown.current ? 'page' : undefined}
             >

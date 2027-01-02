@@ -1,4 +1,4 @@
-import config from '../svelte.config.js';
+import { csp } from '../csp.config.ts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // Kit's Csp keywords (BaseSource, ActionSource) that directives take unquoted.
@@ -39,26 +39,26 @@ function toThirdPartySources([directive, sources]: [string, unknown]) {
 async function loadDirectives(nodeEnv: string | undefined) {
   vi.stubEnv('NODE_ENV', nodeEnv);
   vi.resetModules();
-  const { default: loaded } = await import('../svelte.config.js');
+  const { csp: loaded } = await import('../csp.config.ts');
 
-  return loaded.kit?.csp?.directives ?? {};
+  return loaded?.directives ?? {};
 }
 
-describe('config: svelte.config.js kit.csp', () => {
+describe('config: csp', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
   });
 
   it('should not allow inline or eval scripts', () => {
-    const scriptSrc = config.kit?.csp?.directives?.['script-src'] ?? [];
+    const scriptSrc = csp?.directives?.['script-src'] ?? [];
 
     expect(scriptSrc).not.toContain('unsafe-inline');
     expect(scriptSrc).not.toContain('unsafe-eval');
   });
 
   it('should block plugin content and framing entirely', () => {
-    expect(config.kit?.csp?.directives?.['object-src']).toEqual(['none']);
-    expect(config.kit?.csp?.directives?.['frame-ancestors']).toEqual(['none']);
+    expect(csp?.directives?.['object-src']).toEqual(['none']);
+    expect(csp?.directives?.['frame-ancestors']).toEqual(['none']);
   });
 
   it.each(['production', 'development'])(

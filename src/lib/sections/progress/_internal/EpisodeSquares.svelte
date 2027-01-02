@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import { hint } from '#lib/components/tooltip/hint.svelte.ts';
   import { useEpisodeSquares } from '#lib/features/progress/stores/useEpisodeSquares.ts';
   import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
@@ -26,9 +25,7 @@
       <a
         class="episode-square"
         data-state={square.state}
-        href={resolve(
-          UrlBuilder.episode(show.slug, season.number, square.number),
-        )}
+        href={UrlBuilder.episode(show.slug, season.number, square.number)}
         aria-label={toSquareLabel({ season: season.number, square })}
         {@attach hint(() => ({ content: hoverCard, isPassThrough: true }))}
       >

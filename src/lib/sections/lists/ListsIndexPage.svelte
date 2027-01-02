@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import type { Pathname, RouteId } from '$app/types';
+  import type { ResolvedPathname, RouteId } from '$app/types';
   import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
   import * as m from '#lib/features/i18n/messages.ts';
   import MediaListRow from '#lib/features/lists/components/MediaListRow.svelte';
@@ -30,7 +30,7 @@
     value: K;
     group: string;
     label: string;
-    path: Pathname;
+    path: ResolvedPathname;
     route: RouteId;
     read: () => Observable<SectionStatus<ReadonlyArray<MediaListSummary>>>;
     empty: string;

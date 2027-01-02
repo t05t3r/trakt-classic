@@ -8,7 +8,6 @@ import { lastReplace } from '#test/beds/url/lastReplace.ts';
 import { openAt } from '#test/beds/url/openAt.ts';
 import { startNavigation } from '#test/beds/url/startNavigation.ts';
 import { goto } from '$app/navigation';
-import { resolve } from '$app/paths';
 import { firstValueFrom } from 'rxjs';
 import { flushSync } from 'svelte';
 import { describe, expect, it } from 'vitest';
@@ -240,7 +239,7 @@ describe('usePersonParams: a change', () => {
       const { land } = startNavigation('link', OTHER_PATH);
 
       const written = change(params);
-      await goto(resolve(OTHER_PATH));
+      await goto(OTHER_PATH);
       land();
       await written;
 

@@ -1,8 +1,8 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import type { Snippet } from 'svelte';
 
 export type ScheduleEpisodeProps =
-  & { title: string; href: Pathname; tag?: Snippet; mediaKey?: string }
+  & { title: string; href: ResolvedPathname; tag?: Snippet; mediaKey?: string }
   & (
     | {
       kind: 'episode';
@@ -11,7 +11,7 @@ export type ScheduleEpisodeProps =
       episode: {
         sxe?: string;
         text: string;
-        href: Pathname;
+        href: ResolvedPathname;
       };
       airsAt: Date;
       network: string | Nil;

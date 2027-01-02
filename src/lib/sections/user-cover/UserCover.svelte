@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import CaptionTag from '#lib/components/badges/CaptionTag.svelte';
   import HiddenHeading from '#lib/components/headers/HiddenHeading.svelte';
   import HeroBackdrop from '#lib/features/image/components/HeroBackdrop.svelte';
@@ -37,7 +36,7 @@
         <div class="cover-identity">
           {#if tabs}
             <!-- The name links to the same page, so the avatar's link stays out of the tab order. -->
-            <a class="cover-avatar" href={resolve(DASHBOARD)} tabindex="-1" aria-hidden="true">
+            <a class="cover-avatar" href={DASHBOARD} tabindex="-1" aria-hidden="true">
               {@render avatar()}
             </a>
           {:else}
@@ -45,7 +44,7 @@
           {/if}
           <h1 class="cover-title">
             {#if tabs}
-              <a class="cover-name" href={resolve(DASHBOARD)}>{name}</a>
+              <a class="cover-name" href={DASHBOARD}>{name}</a>
             {:else}
               {name}
             {/if}

@@ -1,22 +1,20 @@
 import type { CreateQueryOptions } from '#lib/features/query/QueryOptions.ts';
-import { error, type NumericRange } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { QueryClient } from '@tanstack/query-core';
 import { FetchError } from './_internal/FetchError.ts';
-
-type ErrorStatus = NumericRange<400, 599>;
 
 export type QueryOrFailParams<TOutput, TError extends Error> = {
   queryClient: QueryClient;
   query: CreateQueryOptions<TOutput, TError>;
 };
 
-const FALLBACK_STATUS: ErrorStatus = 500;
+const FALLBACK_STATUS = 500;
 
-function isErrorStatus(status: number): status is ErrorStatus {
+function isErrorStatus(status: number): boolean {
   return status >= 400 && status <= 599;
 }
 
-function toErrorStatus(failure: unknown): ErrorStatus {
+function toErrorStatus(failure: unknown): number {
   if (!(failure instanceof FetchError)) return FALLBACK_STATUS;
 
   const status = failure.detail.status;

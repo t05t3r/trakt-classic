@@ -1,15 +1,14 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
-  import type { Pathname } from '$app/types';
+  import type { ResolvedPathname } from '$app/types';
   import * as m from '#lib/features/i18n/messages.ts';
 
   // The title's lists of every type, left out where those are the empty ones.
-  const { allHref }: { allHref?: Pathname } = $props();
+  const { allHref }: { allHref?: ResolvedPathname } = $props();
 </script>
 
 {m.text_lists_block_empty()}
 {#if allHref}
-  <a class="trakt-title-lists-empty" href={resolve(allHref)}>
+  <a class="trakt-title-lists-empty" href={allHref}>
     {m.link_text_lists_see_all()}
   </a>
 {/if}

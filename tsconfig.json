@@ -1,17 +1,11 @@
 {
-  "extends": "./.svelte-kit/tsconfig.json",
+  "extends": "$app/tsconfig",
   "compilerOptions": {
-    "allowJs": true,
-    "checkJs": true,
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
-    "allowImportingTsExtensions": true,
-    "resolveJsonModule": true,
-    "skipLibCheck": true,
     "sourceMap": true,
-    "strict": true,
-    "moduleResolution": "bundler",
+    // Named here, since a test run points the inherited one at its own copy.
+    "rootDirs": [".", "./.svelte-kit/types"],
     "types": [
+      "$app/types",
       "vitest/globals",
       "@testing-library/jest-dom/vitest"
     ],
@@ -22,9 +16,13 @@
     "noImplicitReturns": true,
     "noUncheckedIndexedAccess": true,
     "noFallthroughCasesInSwitch": true
-  }
+  },
   // Path aliases are the `imports` of package.json.
-  //
-  // If you want to overwrite includes/excludes, make sure to copy over the relevant includes/excludes
-  // from the referenced tsconfig.json - TypeScript does not merge them in
+  "include": ["src", "test", "vite.config.ts", "vitest-setup.ts"],
+  "contentMappers": [
+    {
+      "package": "@sveltejs/ts-content-mapper",
+      "include": ["src/**/*", "test/**/*"]
+    }
+  ]
 }

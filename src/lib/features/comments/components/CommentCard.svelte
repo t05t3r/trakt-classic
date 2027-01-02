@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import BorderedButton from '#lib/components/buttons/BorderedButton.svelte';
   import IconButton from '#lib/components/buttons/IconButton.svelte';
   import { hasSpoilerTag } from '#lib/components/markdown/hasSpoilerTag.ts';
@@ -129,7 +128,7 @@
         {#if isCurrent}
           {@render date()}
         {:else}
-          <a class="comment-date-link" href={resolve(href)}>{@render date()}</a>
+          <a class="comment-date-link" {href}>{@render date()}</a>
         {/if}
         {#if isEdited}
           <span class="comment-edited"

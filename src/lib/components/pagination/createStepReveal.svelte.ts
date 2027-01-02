@@ -1,5 +1,6 @@
-import { replaceState } from '$app/navigation';
+import { goto } from '$app/navigation';
 import { page } from '$app/state';
+import { queueNavigation } from '#lib/utils/navigation/queueNavigation.svelte.ts';
 import type { LoadMoreSteps } from './_internal/LoadMoreSteps.ts';
 import { rowRevealSteps } from './rowRevealSteps.ts';
 
@@ -30,8 +31,20 @@ export function createStepReveal(
           showLess: open > 1,
           showMore: open < ends.length,
         },
-        setRowCount: (count) =>
-          replaceState('', { ...page.state, stepReveal: { step: count } }),
+        setRowCount: (count) => {
+          const { href } = page.url;
+
+          return queueNavigation(async () => {
+            // A link pressed meanwhile has left the list.
+            if (page.url.href !== href) return;
+
+            await goto('', {
+              shallow: true,
+              replace: true,
+              state: { ...page.state, stepReveal: { step: count } },
+            });
+          });
+        },
       });
     },
   };

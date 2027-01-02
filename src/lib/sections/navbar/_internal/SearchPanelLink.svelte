@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import type { SearchPanelLinkProps } from './SearchPanelLinkProps.ts';
 
   const { link, target, detail, glyph, children, action }: SearchPanelLinkProps =
@@ -10,7 +9,7 @@
   <a
     id={target.id}
     class={['search-link-anchor', target.class]}
-    href={resolve(link.href)}
+    href={link.href}
     data-sveltekit-replacestate={link.replaceState ? '' : undefined}
   >
     {@render glyph()}

@@ -1,5 +1,5 @@
 import { createAuthenticatedFetch } from '#lib/requests/_internal/createAuthenticatedFetch.ts';
-import { env } from '$env/dynamic/public';
+import { PUBLIC_TRAKT_CLIENT_ID } from '$app/env/public';
 import { ClientEnvironment } from '#lib/requests/ClientEnvironment.ts';
 import { IS_PREVIEW } from '#lib/utils/IS_PREVIEW.ts';
 import { traktApi, type TraktApiOptions } from '@trakt/api';
@@ -31,8 +31,6 @@ const ENV = ((): TraktApiOptions['environment'] => {
 
   return TRAKT_TARGET_ENVIRONMENT;
 })();
-
-const TRAKT_CLIENT_ID = env.PUBLIC_TRAKT_CLIENT_ID ?? '';
 
 function tapResponse(
   baseFetch: typeof fetch,
@@ -97,7 +95,7 @@ export const api = ({
   signal,
 }: ApiParams = {}) =>
   keepZeroPathParams(traktApi({
-    apiKey: TRAKT_CLIENT_ID,
+    apiKey: PUBLIC_TRAKT_CLIENT_ID,
     environment,
     // Applied outside the authenticated fetch so it never aborts a refresh.
     fetch: tapResponse(
@@ -119,7 +117,7 @@ export const rawApiFetch = ({
     ...restInit,
     headers: {
       'trakt-api-version': '2',
-      'trakt-api-key': TRAKT_CLIENT_ID,
+      'trakt-api-key': PUBLIC_TRAKT_CLIENT_ID,
       ...additionalHeaders,
     },
   });

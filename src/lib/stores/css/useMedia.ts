@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { defer, fromEvent, type Observable, of } from 'rxjs';
 import { map, shareReplay, startWith } from 'rxjs/operators';
 

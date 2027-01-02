@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import HumanizedMinutes from '#lib/components/stats/HumanizedMinutes.svelte';
   import * as m from '#lib/features/i18n/messages.ts';
   import type { StatsValue } from './StatsRow.ts';
@@ -12,7 +11,7 @@
 
 <!-- Whitespace between these nodes would render as text, so each value stays on one line. -->
 {#snippet primary(entry: StatsValue)}
-  {#if 'minutes' in entry}<HumanizedMinutes minutes={entry.minutes} />{:else if entry.href}<a class="stats-link" href={resolve(entry.href)}>{entry.text}</a>{:else}{entry.text}{/if}
+  {#if 'minutes' in entry}<HumanizedMinutes minutes={entry.minutes} />{:else if entry.href}<a class="stats-link" href={entry.href}>{entry.text}</a>{:else}{entry.text}{/if}
 {/snippet}
 
 {#snippet value(entry: StatsValue)}

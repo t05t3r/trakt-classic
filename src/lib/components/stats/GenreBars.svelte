@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
-  import type { Pathname } from '$app/types';
+  import type { ResolvedPathname } from '$app/types';
   import * as m from '#lib/features/i18n/messages.ts';
   import {
     type CountUnit,
@@ -17,7 +16,7 @@
     unit: CountUnit;
     text: string;
     label: string;
-    href: Pathname;
+    href: ResolvedPathname;
   };
 
   const { genres }: GenreBarsProps = $props();
@@ -78,7 +77,7 @@
             {/if}
             <a
               class="genre-count"
-              href={resolve(count.href)}
+              href={count.href}
               aria-label={count.label}
             >
               {count.text}

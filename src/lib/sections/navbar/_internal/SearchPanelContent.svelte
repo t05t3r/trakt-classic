@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import DialogClose from '#lib/components/dialogs/DialogClose.svelte';
   import { toChoices } from '#lib/components/menus/toChoices.ts';
@@ -214,7 +213,7 @@
     <a
       bind:this={fieldLink}
       hidden
-      href={resolve(link.href)}
+      href={link.href}
       data-sveltekit-replacestate={link.replaceState ? '' : undefined}
     >{m.input_label_search()}</a>
   {/if}

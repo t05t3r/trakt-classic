@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import MenuCheckboxRow from '#lib/components/menus/MenuCheckboxRow.svelte';
   import MenuRow from '#lib/components/menus/MenuRow.svelte';
   import { hint } from '#lib/components/tooltip/hint.svelte.ts';
@@ -32,7 +31,7 @@
   {/if}
   <a
     class="list-menu-row-arrow"
-    href={resolve(href)}
+    {href}
     target="_blank"
     rel="noopener"
     aria-label={arrowLabel}

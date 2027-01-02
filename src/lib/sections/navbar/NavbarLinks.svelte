@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import * as m from '#lib/features/i18n/messages.ts';
   import { selectedNavItem } from '#lib/features/navigation/selectedNavItem.ts';
@@ -18,7 +17,7 @@
   {#each topNavItems as item (item.key)}
     <a
       class="navbar-link"
-      href={resolve(item.route)}
+      href={item.route}
       aria-current={item.key === selected ? 'page' : undefined}
     >
       {item.label()}

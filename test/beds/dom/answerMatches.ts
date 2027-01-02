@@ -6,11 +6,15 @@ export function answerMatches(
   answer: (element: Element) => boolean,
 ): void {
   const matches = Element.prototype.matches;
-  Element.prototype.matches = function (this: Element, selectors: string) {
-    return selectors === selector
-      ? answer(this)
-      : matches.call(this, selectors);
-  };
+  Object.defineProperty(Element.prototype, 'matches', {
+    configurable: true,
+    writable: true,
+    value(this: Element, selectors: string) {
+      return selectors === selector
+        ? answer(this)
+        : matches.call(this, selectors);
+    },
+  });
   onTestFinished(() => {
     Element.prototype.matches = matches;
   });

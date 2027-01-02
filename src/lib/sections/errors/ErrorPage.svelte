@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import * as m from '#lib/features/i18n/messages.ts';
   import PageTitle from '#lib/sections/layout/PageTitle.svelte';
   import type { ErrorPageProps } from './_internal/ErrorPageProps.ts';
@@ -71,7 +70,7 @@
         <a
           class="error-page-link"
           data-variant={hasAction ? 'text' : 'primary'}
-          href={resolve(homeHref)}
+          href={homeHref}
         >
           <span class="bold">{m.button_text_go_to_dashboard()}</span>
         </a>

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import * as m from '#lib/features/i18n/messages.ts';
   import { toHumanPatternDate } from '#lib/utils/formatting/date/toHumanPatternDate.ts';
   import type { ScheduleEpisodeProps } from './ScheduleEpisodeProps.ts';
@@ -23,12 +22,12 @@
 >
   {#if !isSameShow}
     <h4 class="schedule-title">
-      <a class="title-link" href={resolve(props.href)}>{props.title}</a>
+      <a class="title-link" href={props.href}>{props.title}</a>
     </h4>
   {/if}
   {#if props.kind === 'episode'}
     <h5 class="schedule-episode-line">
-      <a class="episode-link" href={resolve(props.episode.href)}>
+      <a class="episode-link" href={props.episode.href}>
         {#if props.episode.sxe}
           <span class="episode-sxe">{props.episode.sxe}</span>
         {/if}

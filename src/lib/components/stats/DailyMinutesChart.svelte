@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import * as m from '#lib/features/i18n/messages.ts';
   import HumanizedMinutes from './HumanizedMinutes.svelte';
   import { toHumanMinutes } from '#lib/utils/formatting/date/toHumanMinutes.ts';
@@ -119,7 +118,7 @@
     {#each days as day (day.key)}
       <a
         class="chart-column"
-        href={resolve(day.href)}
+        href={day.href}
         aria-label={dayLabel(day)}
         onpointerenter={(event) => hover(event, day.key)}
         onfocus={(event) => focus(event.currentTarget, day.key)}

@@ -1,4 +1,4 @@
-import type { Pathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 import { mountElement } from '#test/beds/dom/mountElement.ts';
 import { commentResponse } from '#test/beds/request/commentResponse.ts';
 import { render, screen } from '@testing-library/svelte';
@@ -88,7 +88,7 @@ describe('MarkdownBody', () => {
   });
 
   describe('for a reader with paths of its own', () => {
-    const toOwnPath = (href: string): Pathname | undefined =>
+    const toOwnPath = (href: string): ResolvedPathname | undefined =>
       href === 'https://trakt.tv/movies/heretic-2024'
         ? '/movies/heretic-2024'
         : undefined;

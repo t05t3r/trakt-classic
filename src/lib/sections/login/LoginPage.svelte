@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import FailureLine from '#lib/components/feedback/FailureLine.svelte';
   import * as m from '#lib/features/i18n/messages.ts';
   import type { LandingError } from '#lib/features/auth/models/LandingError.ts';
@@ -33,7 +32,7 @@
     {#if error !== null}
       <FailureLine message={errorMessages[error]()} />
     {/if}
-    <a class="sign-in" data-variant="primary" href={resolve(UrlBuilder.auth.login({ returnTo }))} data-sveltekit-reload>
+    <a class="sign-in" data-variant="primary" href={UrlBuilder.auth.login({ returnTo })} data-sveltekit-reload>
       <span class="bold">{m.button_text_sign_in_with_trakt()}</span>
     </a>
     <p class="attribution"><TraktDisclaimer /></p>

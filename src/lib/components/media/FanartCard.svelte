@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import DroppedBadge from '#lib/components/badges/DroppedBadge.svelte';
   import { hint } from '#lib/components/tooltip/hint.svelte.ts';
   import { whenInViewport } from '#lib/utils/attachments/whenInViewport.ts';
@@ -48,7 +47,7 @@
     <a
       {id}
       class="fanart-link"
-      href={resolve(href)}
+      {href}
       aria-label={heading}
       aria-labelledby="{id} {badgesId}"
     >
@@ -75,14 +74,14 @@
             class={['show-title', { 'is-visually-hidden': logo !== undefined }]}
           >
             {#if showHref && !logo}
-              <a class="show-link" href={resolve(showHref)}>{media.show}</a>
+              <a class="show-link" href={showHref}>{media.show}</a>
             {:else}
               {media.show}
             {/if}
           </span>
         {/if}
         <!-- The art link is the card's one stop for this page. -->
-        <a class="title-link" href={resolve(href)} tabindex="-1">
+        <a class="title-link" {href} tabindex="-1">
           {#if media.type === 'episode'}
             <span class="title-name">
               <EpisodeTitle

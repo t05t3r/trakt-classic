@@ -1,6 +1,5 @@
 <script lang="ts">
   import { afterNavigate, goto } from '$app/navigation';
-  import { resolve } from '$app/paths';
   import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
   import StatusFrame from '#lib/components/feedback/StatusFrame.svelte';
   import OnwardLink from '#lib/components/headers/OnwardLink.svelte';
@@ -11,7 +10,7 @@
   import { toAllCommentsLink } from '#lib/features/comments/toAllCommentsLink.ts';
   import { withCommentFacts } from '#lib/features/comments/withCommentFacts.ts';
   import { useDeletedComments } from '#lib/features/media-actions/stores/useDeletedComments.ts';
-  import { queueNavigation } from '#lib/features/view-params/queueNavigation.svelte.ts';
+  import { queueNavigation } from '#lib/utils/navigation/queueNavigation.svelte.ts';
   import RenderFor from '#lib/guards/RenderFor.svelte';
   import { trackMounted } from '#lib/utils/lifecycle/trackMounted.ts';
   import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
@@ -49,12 +48,7 @@
     if (!isMounted() || nextPath === undefined) return;
 
     // The rest of a thread stays where the viewer reads it.
-    const stays = !isTopDeleted;
-    return goto(resolve(nextPath), {
-      replaceState: true,
-      noScroll: stays,
-      keepFocus: stays,
-    });
+    return goto(nextPath, { replace: true, reset: isTopDeleted });
   };
 
   $effect(() => {
