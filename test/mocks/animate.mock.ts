@@ -1,10 +1,7 @@
 import { vi } from 'vitest';
 
 // Guarded: absent under the `node` test environment (server-side specs have no Element).
-if (
-  typeof globalThis.Element !== 'undefined' &&
-  !globalThis.Element.prototype.animate
-) {
+if (typeof globalThis.Element !== 'undefined') {
   globalThis.Element.prototype.animate = vi.fn()
     .mockImplementation(
       (_, options) => {

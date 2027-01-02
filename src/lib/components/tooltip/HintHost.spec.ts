@@ -78,6 +78,8 @@ describe('component: HintHost', () => {
   });
 
   afterEach(() => {
+    // jsdom never runs a frame again if the one it waits for is dropped with the fake timers.
+    vi.runAllTimers();
     vi.useRealTimers();
   });
 

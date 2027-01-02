@@ -1,4 +1,4 @@
-import { vi } from 'vitest';
+import { afterAll, vi } from 'vitest';
 
 type Callback = (
   entries: IntersectionObserverEntry[],
@@ -57,6 +57,7 @@ export function controlViewport() {
   }
 
   vi.stubGlobal('IntersectionObserver', ControlledIntersectionObserver);
+  afterAll(() => void vi.unstubAllGlobals());
 
   function report(target: Element, isIntersecting: boolean) {
     [...observers]

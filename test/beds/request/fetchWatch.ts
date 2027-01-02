@@ -19,8 +19,8 @@ function toSentRequest(
   return { method: init?.method ?? 'GET', url: href };
 }
 
-// Wraps the mocked `fetch`, once per spec file.
-export function watchFetch(): void {
+// Wraps the mocked `fetch`, once per spec file, and returns what takes the wrapper off.
+export function watchFetch(): () => void {
   const send = globalThis.fetch;
 
   globalThis.fetch = (input, init) => {
@@ -34,6 +34,10 @@ export function watchFetch(): void {
       .finally(() => inFlight.delete(landed));
     inFlight.add(landed);
     return answer;
+  };
+
+  return () => {
+    globalThis.fetch = send;
   };
 }
 

@@ -23,16 +23,33 @@ import { resetReactionCounts } from '#lib/features/media-actions/resetReactionCo
 import { clearRequestLog } from '#lib/features/request-stats/requestLog.ts';
 import { safeLocalStorage } from '#lib/utils/storage/safeLocalStorage.ts';
 import { server } from '#mocks/server.ts';
+import { nextFrame } from '#test/beds/promise/nextFrame.ts';
 import { requestsLanded, watchFetch } from '#test/beds/request/fetchWatch.ts';
 import { bodyUnlocked } from '#test/beds/scroll-lock/bodyUnlocked.ts';
+import { watchIntervals } from '#test/beds/timer/watchIntervals.ts';
 import { act, cleanup } from '@testing-library/svelte';
 import process from 'node:process';
-import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
+import { afterEach, beforeAll, beforeEach } from 'vitest';
 
 process.env.TZ = 'UTC';
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-beforeAll(() => watchFetch());
+beforeAll(() => {
+  server.listen({ onUnhandledFrame: 'error' });
+  const unwatchFetch = watchFetch();
+  const stopIntervals = watchIntervals();
+
+  // The worker runs another spec file next, which must find nothing of this one.
+  return async () => {
+    await requestsLanded();
+    clearRequestLog();
+    // A dropped read stays open for a second, and would close on the next file's fake clock.
+    stopIntervals();
+    unwatchFetch();
+    server.close();
+    // Last, since it never ends once a frame asked for under fake timers was dropped with them.
+    if (typeof window !== 'undefined') await nextFrame();
+  };
+});
 // A request a test leaves in flight lands on that test's handlers, before the resets below. They run
 // here, since a held one is released only after every afterEach.
 beforeEach(async () => {
@@ -72,7 +89,8 @@ afterEach(async () => {
   if (typeof window === 'undefined') return;
   await act();
   cleanup();
+  // Svelte leaves an unmounted page's title behind.
+  document.title = '';
   // bits-ui unlocks body scroll on a timer that must not outlive jsdom.
   await bodyUnlocked();
 });
-afterAll(() => server.close());

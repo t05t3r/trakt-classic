@@ -6,6 +6,7 @@ import { svelteTesting } from '@testing-library/svelte/vite';
 import { join } from 'node:path';
 import process from 'node:process';
 import { defineConfig } from 'vite';
+import { configDefaults } from 'vitest/config';
 import { csp } from './csp.config.ts';
 import pkg from './package.json' with { type: 'json' };
 const TRAKT_TARGET_ENVIRONMENT = 'https://api.trakt.tv';
@@ -64,7 +65,17 @@ export default defineConfig(({ mode }) => ({
       'i18n/**/*.{test,spec}.{js,ts}',
     ],
     environment: 'jsdom',
-    setupFiles: ['./vitest-setup.ts'],
+    // A worker and its jsdom serve many spec files, since starting both for each took most of a run.
+    isolate: false,
+    setupFiles: ['./test/setup/resetModules.ts', './vitest-setup.ts'],
+    // Specs reach these without an import `--changed` can follow, so a change to one picks every spec.
+    forceRerunTriggers: [
+      ...configDefaults.forceRerunTriggers,
+      '**/i18n/meta/**',
+      '**/src/*.html',
+      '**/src/**/*.{scss,svg}',
+      '**/static/**',
+    ],
     coverage: {
       provider: 'istanbul',
       reporter: ['clover', 'lcov'],
