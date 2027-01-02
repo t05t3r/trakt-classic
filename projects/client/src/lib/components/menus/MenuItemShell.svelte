@@ -26,7 +26,7 @@
   <!-- The caller owns the state: a select reports it and never flips it here. -->
   <DropdownMenu.CheckboxItem
     class="trakt-menu-item"
-    bind:checked={() => checked === true, NOOP_FN}
+    bind:checked={() => checked, NOOP_FN}
     {onSelect}
     {closeOnSelect}
   >

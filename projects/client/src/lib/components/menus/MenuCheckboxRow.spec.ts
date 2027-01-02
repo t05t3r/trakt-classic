@@ -86,6 +86,19 @@ describe('component: MenuCheckboxRow', () => {
     expect(pendingSpinnerOf(container)).not.toBeNull();
   });
 
+  it.each([true, 'unknown'] as const)(
+    'should seat the glyph of checked %s after the label, hidden from assistive technology',
+    (checked) => {
+      const { container } = render(MenuCheckboxRow, {
+        props: { checked, onToggle: vi.fn(), children: menuLabel },
+      });
+
+      const glyph = assertDefined(container.querySelector('svg'));
+      expect(follows(screen.getByText('Watchlist'), glyph)).toBe(true);
+      expect(glyph.closest('[aria-hidden="true"]')).not.toBeNull();
+    },
+  );
+
   it.each(
     [
       { checked: true, isMarked: true },
@@ -170,7 +183,7 @@ describe('component: MenuCheckboxRow', () => {
       expect(pressable()).not.toHaveAttribute('aria-checked');
     });
 
-    it('should show the check in the check slot', () => {
+    it('should mark a pressed row by its colour alone, with no check', () => {
       const { container } = render(MenuCheckboxRow, {
         props: {
           role: 'button',
@@ -180,9 +193,8 @@ describe('component: MenuCheckboxRow', () => {
         },
       });
 
-      expect(glyphClasses(container)).toEqual([
-        expect.stringContaining('tabler-icon-check'),
-      ]);
+      expect(isMenuRowChecked(container)).toBe(true);
+      expect(glyphClasses(container)).toEqual([]);
     });
   });
 

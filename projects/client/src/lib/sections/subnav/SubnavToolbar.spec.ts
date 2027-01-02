@@ -649,30 +649,17 @@ describe('section: SubnavToolbar', () => {
     });
   });
 
-  describe("the sort menu's alignment", () => {
-    it.each(
-      [
-        { layout: 'desktop', align: 'end' },
-        { layout: 'mobile', align: 'start' },
-      ] as const,
-    )('should be to the $align at $layout', async ({ layout, align }) => {
+  it.each(['desktop', 'mobile'] as const)(
+    'should open the sort menu from the start of its trigger at %s',
+    async (layout) => {
       setLayout(layout);
       renderHost();
 
       const menu = await openMenuByClick('Sort: Rank', 'Sort by');
 
-      expect(menu).toHaveAttribute('data-align', align);
-    });
-
-    it('should follow the layout under a drawn toolbar', async () => {
-      renderHost();
-
-      setLayout('mobile');
-      const menu = await openMenuByClick('Sort: Rank', 'Sort by');
-
       expect(menu).toHaveAttribute('data-align', 'start');
-    });
-  });
+    },
+  );
 
   describe('the spinner', () => {
     it('should hold the pending spinner in the stats box while the host loads, out of the row', () => {

@@ -77,7 +77,6 @@ describe('component: ReportComment', () => {
 
     const menu = await openMenuByClick('Reason: Select a reason', 'Reason');
 
-    expect(menu).toHaveAttribute('data-trigger-wide');
     expect(readMenuRows('menuitemradio', menu)).toEqual([
       'Spoilers',
       'Not English',

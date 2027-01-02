@@ -20,7 +20,6 @@
     onChange,
     onRepick,
     isLimited,
-    align,
     icon,
     changed = false,
   }: ChoiceMenuProps<K> = $props();
@@ -76,7 +75,12 @@
   </MenuRadioGroup>
 {/snippet}
 
-<Menu {label} {isLimited} {align} isEndInset={icon !== undefined}>
+<Menu
+  {label}
+  {isLimited}
+  align={icon ? 'end' : 'start'}
+  isEndInset={icon !== undefined}
+>
   {#snippet trigger({ props })}
     <DropdownButton
       {...props}

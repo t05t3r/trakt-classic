@@ -131,7 +131,6 @@
           choices={SORT_CHOICES}
           onChange={selectSort}
           changed={$sort !== DEFAULT_MEDIA_LISTS_SORT}
-          align="end"
         />
       {/snippet}
     </SubnavToolbar>

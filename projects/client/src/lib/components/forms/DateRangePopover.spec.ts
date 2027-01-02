@@ -86,7 +86,7 @@ describe('component: DateRangePopover', () => {
       expect(onClear).not.toHaveBeenCalled();
     });
 
-    it('should tick only the first of two presets over the same days', async () => {
+    it('should press only the first of two presets over the same days', async () => {
       renderPopover({ start: LAST_SEVEN.start, end: LAST_SEVEN.end });
       await openPopover();
 
@@ -95,7 +95,7 @@ describe('component: DateRangePopover', () => {
       expect(button('Previous')).toHaveAttribute('aria-pressed', 'false');
     });
 
-    it('should tick nothing when no preset matches both days', async () => {
+    it('should press nothing when no preset matches both days', async () => {
       renderPopover({ start: LAST_SEVEN.start, end: LAST_MONTH.end });
       await openPopover();
 

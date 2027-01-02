@@ -1,10 +1,9 @@
 import type { Snippet } from 'svelte';
-import type { MenuCheckState } from './MenuCheckState.ts';
 
 type MenuItemShellBase = {
   closeOnSelect?: boolean;
   // Given the item's state, `undefined` on a plain item.
-  children: Snippet<[MenuCheckState | undefined]>;
+  children: Snippet<[boolean | undefined]>;
 };
 
 export type MenuItemShellProps =
@@ -12,8 +11,8 @@ export type MenuItemShellProps =
   & (
     | {
       onSelect: () => void;
-      // Given, the item is a checkbox item; `'unknown'` while its state loads.
-      checked?: MenuCheckState;
+      // Given, the item is a checkbox item.
+      checked?: boolean;
       radio?: never;
     }
     | {

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import PendingSpinner from '$lib/components/feedback/PendingSpinner.svelte';
+  import IconCheck from '@tabler/icons-svelte/icons/check';
   import MenuRow from './MenuRow.svelte';
   import type { MenuCheckboxRowProps } from './_internal/MenuCheckboxRowProps.ts';
 
@@ -10,12 +12,24 @@
     role = 'checkbox',
   }: MenuCheckboxRowProps = $props();
 
+  const isChecked = $derived(checked === true);
+
   const roleProps = $derived(
     role === 'button'
-      ? { 'aria-pressed': checked === true }
-      : { role, 'aria-checked': checked === true },
+      ? { 'aria-pressed': isChecked }
+      : { role, 'aria-checked': isChecked },
   );
 </script>
+
+{#snippet mark()}
+  <span class="menu-checkbox-row-mark" aria-hidden="true">
+    {#if isChecked}
+      <IconCheck />
+    {:else if checked === 'unknown'}
+      <PendingSpinner />
+    {/if}
+  </span>
+{/snippet}
 
 <button
   type="button"
@@ -24,7 +38,13 @@
   aria-disabled={checked === 'unknown' ? 'true' : undefined}
   onclick={onToggle}
 >
-  <MenuRow {checked} {glyph}>{@render children()}</MenuRow>
+  <MenuRow
+    checked={isChecked}
+    {glyph}
+    end={role === 'checkbox' ? mark : undefined}
+  >
+    {@render children()}
+  </MenuRow>
 </button>
 
 <style lang="scss">
@@ -40,6 +60,22 @@
 
     @include for-highlighted {
       --menu-row-fill: var(--color-menu-fill-raised);
+    }
+
+    // As wide with no glyph in it, so the label's room never changes.
+    .menu-checkbox-row-mark {
+      // Tabler's default stroke, the check's own.
+      --pending-spinner-stroke: 2;
+
+      display: flex;
+      flex: none;
+      width: var(--icon-size-menu-check);
+      padding-inline-start: var(--ni-3);
+
+      :global(svg) {
+        width: var(--icon-size-menu-check);
+        height: var(--icon-size-menu-check);
+      }
     }
   }
 </style>

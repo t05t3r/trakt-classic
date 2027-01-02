@@ -6,6 +6,7 @@ import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
+import { placeMenuTrigger } from '$test/beds/menus/placeMenuTrigger.ts';
 import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
@@ -172,28 +173,24 @@ describe('component: ChoiceMenu', () => {
     expect(menu).toHaveAttribute('data-limited');
   });
 
-  it.each(['start', 'end'] as const)(
-    'should pass its %s alignment to the menu',
-    async (align) => {
-      renderMenu({ align });
+  it.each([
+    { look: 'text', props: {}, align: 'start', inset: false },
+    {
+      look: 'title',
+      props: { variant: 'title' as const },
+      align: 'start',
+      inset: false,
+    },
+    { look: 'icon', props: { icon: glyphSnippet }, align: 'end', inset: true },
+  ])(
+    'should open from the $align of its $look trigger, with the end inset at $inset',
+    async ({ props, align, inset }) => {
+      renderMenu(props);
+      placeMenuTrigger(trigger());
 
       const menu = await openMenu('Type: Shows');
 
       expect(menu).toHaveAttribute('data-align', align);
-    },
-  );
-
-  it.each([
-    { look: 'text', props: {}, inset: false },
-    { look: 'title', props: { variant: 'title' as const }, inset: false },
-    { look: 'icon', props: { icon: glyphSnippet }, inset: true },
-  ])(
-    'should mark the end inset of its menu only under an icon, here on the $look trigger',
-    async ({ props, inset }) => {
-      renderMenu({ align: 'end', ...props });
-
-      const menu = await openMenu('Type: Shows');
-
       expect(menu.hasAttribute('data-end-inset')).toBe(inset);
     },
   );

@@ -46,17 +46,14 @@ describe('component: SortControls', () => {
     expect(menu).toBeInTheDocument();
   });
 
-  it.each(['start', 'end'] as const)(
-    'should align its menu to the %s when asked',
-    async (align) => {
-      stubClientRects();
-      renderControls({ align });
+  it('should open its menu from the start of its trigger', async () => {
+    stubClientRects();
+    renderControls();
 
-      const menu = await openMenuByClick('Sort: Title', 'Sort by');
+    const menu = await openMenuByClick('Sort: Title', 'Sort by');
 
-      expect(menu).toHaveAttribute('data-align', align);
-    },
-  );
+    expect(menu).toHaveAttribute('data-align', 'start');
+  });
 
   it.each(
     [

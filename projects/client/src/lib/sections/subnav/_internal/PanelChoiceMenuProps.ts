@@ -1,17 +1,11 @@
 import type ChoiceMenu from '$lib/components/menus/ChoiceMenu.svelte';
 import type { ComponentProps } from 'svelte';
 
-type PanelChoiceMenuFrame<K extends string> =
-  & Pick<
-    ComponentProps<typeof ChoiceMenu<K>>,
-    'label' | 'prefix' | 'onRepick' | 'isLimited'
-  >
-  & {
-    // Never holds `allValue`.
-    choices: ComponentProps<typeof ChoiceMenu<K>>['choices'];
-    // In the toolbar's row; in the gear's panel the menu always starts with its trigger.
-    align?: ComponentProps<typeof ChoiceMenu<K>>['align'];
-  };
+// The `choices` never hold `allValue`.
+type PanelChoiceMenuFrame<K extends string> = Pick<
+  ComponentProps<typeof ChoiceMenu<K>>,
+  'label' | 'prefix' | 'choices' | 'onRepick' | 'isLimited'
+>;
 
 // Only the All row, labelled by `all`, picks `allValue`, so without one a change is always a choice.
 // `K` and `A` come from the choices and `allValue` alone, so a caller's `K | A` widens neither.

@@ -328,10 +328,9 @@ describe('style: modes', () => {
     );
   });
 
-  it('should make a menu 210px wide at least, limited to ten rows and a part of the next', async () => {
+  it('should limit a menu to ten rows and a part of the next', async () => {
     const { root, media } = rootAndMedia(await compileModes());
 
-    expect(root).toContain('--dropdown-min-width: var(--ni-210);');
     expect(root).toContain('--dropdown-limit-height: var(--ni-367);');
     expect(media).not.toContain('--dropdown-');
   });

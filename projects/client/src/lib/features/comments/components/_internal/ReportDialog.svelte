@@ -70,7 +70,6 @@
     <Menu
       label={m.label_report_reason()}
       isInert={$isSending}
-      isTriggerWide
       focusOnClose={focusAfterPick}
     >
       {#snippet trigger({ props })}

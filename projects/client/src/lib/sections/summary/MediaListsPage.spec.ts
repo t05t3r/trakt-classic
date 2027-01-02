@@ -80,10 +80,7 @@ const SLUG = MovieHereticMappedMock.slug;
 // Nothing is in view, so only the page itself marks a sidebar entry current.
 controlViewport();
 
-const setLayout = fakeLayouts({
-  desktop: WELL_KNOWN_MEDIA_QUERY.desktop,
-  mobile: WELL_KNOWN_MEDIA_QUERY.mobile,
-});
+const setLayout = fakeLayouts({ desktop: WELL_KNOWN_MEDIA_QUERY.desktop });
 
 type PageProps = { address: TitleAddress; type: TitleListsType };
 
@@ -514,46 +511,6 @@ describe('section: MediaListsPage', () => {
 
       expect(isTriggerChanged('Sort: Reactions')).toBe(true);
     });
-  });
-
-  describe('the alignment of its menus', () => {
-    it.each(
-      [
-        {
-          layout: 'desktop',
-          trigger: 'Type: Personal',
-          menu: 'Type',
-          align: 'start',
-        },
-        {
-          layout: 'desktop',
-          trigger: 'Sort: Popularity',
-          menu: 'Sort by',
-          align: 'end',
-        },
-        {
-          layout: 'mobile',
-          trigger: 'Type: Personal',
-          menu: 'Type',
-          align: 'start',
-        },
-        {
-          layout: 'mobile',
-          trigger: 'Sort: Popularity',
-          menu: 'Sort by',
-          align: 'start',
-        },
-      ] as const,
-    )(
-      'should open $menu to the $align of its trigger at $layout',
-      async ({ layout, trigger, menu, align }) => {
-        setLayout(layout);
-        await renderPage();
-
-        expect(await openMenuByClick(trigger, menu))
-          .toHaveAttribute('data-align', align);
-      },
-    );
   });
 
   describe('the pager', () => {

@@ -14,7 +14,6 @@
     | 'isEndInset'
     | 'isInert'
     | 'isLimited'
-    | 'isTriggerWide'
   >;
 
   const {

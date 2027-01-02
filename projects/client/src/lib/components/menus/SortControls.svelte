@@ -11,7 +11,6 @@
     onRepick,
     facts,
     onReverse,
-    align,
   }: SortControlsProps<K> = $props();
 </script>
 
@@ -23,7 +22,6 @@
     {choices}
     onChange={onSelect}
     {onRepick}
-    {align}
     changed={!facts.isDefault}
   />
   <SortDirectionButton

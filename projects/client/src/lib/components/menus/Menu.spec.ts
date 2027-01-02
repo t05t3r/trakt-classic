@@ -1,20 +1,28 @@
 import { mountElement } from '$test/beds/dom/mountElement.ts';
 import { expectClosedOn } from '$test/beds/menus/expectClosedOn.ts';
-import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
-import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { tick } from 'svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setDocumentDirection } from '$test/beds/direction/setDocumentDirection.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { closeFromOutside } from '$test/beds/menus/closeFromOutside.ts';
 import { expectPanelLeft } from '$test/beds/menus/expectPanelLeft.ts';
+import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import MenuHost from '$test/beds/menus/MenuHost.svelte';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
 import { placeMenuTrigger } from '$test/beds/menus/placeMenuTrigger.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { isMenuRowChecked } from '$test/beds/subnav/isMenuRowChecked.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 
 const trigger = () => screen.getByRole('button', { name: 'Rank' });
@@ -103,16 +111,6 @@ describe('component: Menu', () => {
     );
   });
 
-  it.each([true, false])(
-    'should mark a menu as wide as its trigger at isTriggerWide %s',
-    async (isTriggerWide) => {
-      render(MenuHost, { props: { onSelect: vi.fn(), isTriggerWide } });
-
-      expect((await openMenu()).hasAttribute('data-trigger-wide'))
-        .toBe(isTriggerWide);
-    },
-  );
-
   it('should stay open after an item that keeps it open', async () => {
     const onSelect = vi.fn();
     render(MenuHost, { props: { onSelect } });
@@ -178,26 +176,48 @@ describe('component: Menu', () => {
     expect(item).toHaveAttribute('aria-checked', 'true');
   });
 
-  it.each([undefined, true])(
-    'should show the count of an item whose checked state is %s, and name it with the label',
-    async (checked) => {
-      render(MenuHost, { props: { onSelect: vi.fn(), checked, count: 62 } });
+  it.each([
+    { checked: undefined, count: 62, role: 'menuitem', name: 'Watchlist 62' },
+    { checked: undefined, count: 0, role: 'menuitem', name: 'Watchlist 0' },
+    {
+      checked: true,
+      count: 62,
+      role: 'menuitemcheckbox',
+      name: 'Watchlist 62',
+    },
+    { checked: true, count: 0, role: 'menuitemcheckbox', name: 'Watchlist 0' },
+  ])(
+    'should end an item whose checked state is $checked with its count, and name it $name',
+    async ({ checked, count, role, name }) => {
+      render(MenuHost, { props: { onSelect: vi.fn(), checked, count } });
       await openMenu();
 
-      const role = checked === undefined ? 'menuitem' : 'menuitemcheckbox';
-      expect(screen.getByRole(role, { name: 'Watchlist 62' }))
-        .toBeInTheDocument();
+      const item = screen.getByRole(role, { name });
+      const box = within(item).getByText(String(count));
+      expect(box).toHaveClass('trakt-count-box');
+      expect(follows(within(item).getByText('Watchlist'), box)).toBe(true);
+      expect(item).toHaveTextContent(new RegExp(`^${name}$`));
+      expect(glyphClasses(item)).toEqual([]);
     },
   );
 
-  it('should show the spinner on an item whose state is unknown', async () => {
-    render(MenuHost, { props: { onSelect: vi.fn(), checked: 'unknown' } });
+  it('should draw no count box on an item without a count', async () => {
+    render(MenuHost, { props: { onSelect: vi.fn(), checked: true } });
+    const opened = await openMenu();
+
+    expect(opened.querySelector('.trakt-count-box')).toBeNull();
+    expect(opened.querySelector('.trakt-menu-item-count')).toBeNull();
+  });
+
+  it('should mark a checked item by its colour alone, with no check', async () => {
+    render(MenuHost, { props: { onSelect: vi.fn(), checked: true } });
     await openMenu();
 
     const item = screen.getByRole('menuitemcheckbox', { name: 'Watchlist' });
 
-    expect(pendingSpinnerOf(item)).not.toBeNull();
-    expect(item).toHaveAttribute('aria-checked', 'false');
+    expect(item).toHaveAttribute('aria-checked', 'true');
+    expect(isMenuRowChecked(item)).toBe(true);
+    expect(glyphClasses(item)).toEqual([]);
   });
 
   it.each(['ltr', 'rtl'])(

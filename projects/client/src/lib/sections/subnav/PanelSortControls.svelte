@@ -18,5 +18,4 @@
   onRepick={panel.close}
   {facts}
   onReverse={() => panel.closeAfter(onReverse)}
-  align={panel.isFolded() ? 'start' : 'end'}
 />

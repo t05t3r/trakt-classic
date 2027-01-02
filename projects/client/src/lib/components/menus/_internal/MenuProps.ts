@@ -12,8 +12,6 @@ export type MenuProps = {
   isInert?: boolean;
   // Caps the menu at a fixed height, below the available one, and scrolls.
   isLimited?: boolean;
-  // As wide as its trigger, for one that fills its place.
-  isTriggerWide?: boolean;
   // Takes the focus as the menu closes, the trigger while it gives none.
   focusOnClose?: () => HTMLElement | Nil;
 };

@@ -19,16 +19,14 @@ beforeEach(() => {
 });
 
 describe('component: MenuRadioGroup', () => {
-  it('should check the row of its value', async () => {
+  it('should check the row of its value, marked by its colour with no check', async () => {
     render(RadioMenuHost, {
       props: { value: 'title', onValueChange: vi.fn() },
     });
     await openMenu();
 
     expect(readCheckedMenuRow()).toBe('Title');
-    expect(glyphClasses(row('Title'))).toEqual([
-      expect.stringContaining('tabler-icon-check'),
-    ]);
+    expect(glyphClasses(row('Title'))).toEqual([]);
     expect(glyphClasses(row('Added Date'))).toEqual([]);
     expect(isMenuRowChecked(row('Title'))).toBe(true);
     expect(isMenuRowChecked(row('Added Date'))).toBe(false);

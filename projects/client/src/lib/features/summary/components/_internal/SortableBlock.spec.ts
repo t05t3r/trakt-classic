@@ -165,13 +165,13 @@ describe('component: SortableBlock', () => {
     expect(readCheckedMenuRow()).toBe('Name');
   });
 
-  it('should align the sort menu to the end of its trigger', async () => {
+  it('should open the sort menu from the start of its trigger', async () => {
     stubClientRects();
     openAt(PATH);
     await renderBlock();
 
     expect(await openMenuByClick('Sort: Number', 'Sort by'))
-      .toHaveAttribute('data-align', 'end');
+      .toHaveAttribute('data-align', 'start');
   });
 
   it('should sort by a chosen entry from its own default direction', async () => {

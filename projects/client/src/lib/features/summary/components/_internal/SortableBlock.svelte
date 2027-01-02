@@ -61,7 +61,6 @@
       onSelect={select}
       facts={$facts}
       onReverse={reverse}
-      align="end"
     />
     <WatchedFilterMenu states={$states} onChange={setStates} />
   </div>

@@ -46,7 +46,8 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-list-menu-row {
-    --menu-row-end-room: var(--ni-34);
+    // How far the arrow reaches into the row, and a gap.
+    --menu-row-end-room: var(--ni-38);
 
     position: relative;
 

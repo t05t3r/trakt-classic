@@ -1,41 +1,26 @@
 <script lang="ts">
-  import CountBox from '$lib/components/badges/CountBox.svelte';
-  import PendingSpinner from '$lib/components/feedback/PendingSpinner.svelte';
-  import IconCheck from '@tabler/icons-svelte/icons/check';
   import MenuGlyph from './MenuGlyph.svelte';
   import type { MenuRowProps } from './_internal/MenuRowProps.ts';
 
   const {
     checked,
     glyph,
-    count,
     variant = 'dropdown',
     children,
+    end,
   }: MenuRowProps = $props();
 </script>
 
 <span
   class="trakt-menu-row no-wrap"
-  class:is-checked={checked === true}
+  class:is-checked={checked}
   data-variant={variant}
 >
   {#if glyph}
     <MenuGlyph>{@render glyph()}</MenuGlyph>
   {/if}
   <span class="menu-row-label ellipsis">{@render children()}</span>
-  {#if count !== undefined}
-    <span class="menu-row-count"><CountBox {count} /></span>
-  {/if}
-  <!-- A nav row marks the current page by its accent alone. -->
-  {#if variant === 'dropdown'}
-    <span class="menu-row-check" aria-hidden="true">
-      {#if checked === true}
-        <IconCheck class="menu-row-check-glyph" />
-      {:else if checked === 'unknown'}
-        <PendingSpinner />
-      {/if}
-    </span>
-  {/if}
+  {@render end?.()}
 </span>
 
 <style lang="scss">
@@ -48,16 +33,14 @@
     box-sizing: border-box;
 
     &[data-variant='dropdown'] {
-      // Set around the row, it keeps the label and the check clear of a control over the row's end.
-      --row-end-room: var(--menu-row-end-room, var(--ni-0));
-
       @include control-font;
 
       min-height: var(--dropdown-row-height);
       // Insets the fill; with the start padding, the label starts where a group's heading does.
       margin-inline: var(--ni-6);
       padding-block: var(--ni-2);
-      padding-inline: var(--ni-6) calc(var(--ni-20) + var(--row-end-room));
+      // The room is set around the row, to keep what it holds clear of a control over its end.
+      padding-inline: var(--ni-6) var(--menu-row-end-room, var(--ni-6));
       border-radius: var(--border-radius-l);
       // The item or button around the row sets it while it has the highlight.
       background: var(--menu-row-fill, none);
@@ -80,33 +63,10 @@
       }
     }
 
+    // Fills the row, so what follows it stands at the row's end.
     .menu-row-label {
+      flex-grow: 1;
       min-width: var(--ni-0);
-    }
-
-    // At the row's end, so a menu's counts share one end edge.
-    .menu-row-count {
-      display: flex;
-      margin-inline: auto var(--ni-14);
-      padding-inline-start: var(--ni-18);
-    }
-
-    // Spans the row's height, so the check centres on the label's line.
-    .menu-row-check {
-      // Tabler's default stroke, the one the check in this slot draws with.
-      --pending-spinner-size: var(--icon-size-menu-check);
-      --pending-spinner-stroke: 2;
-
-      position: absolute;
-      inset-block: var(--ni-0);
-      inset-inline-end: calc(var(--ni-4) + var(--row-end-room));
-      display: flex;
-      align-items: center;
-    }
-
-    :global(.menu-row-check-glyph) {
-      width: var(--icon-size-menu-check);
-      height: var(--icon-size-menu-check);
     }
   }
 

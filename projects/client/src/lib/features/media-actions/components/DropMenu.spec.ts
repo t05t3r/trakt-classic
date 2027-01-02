@@ -21,6 +21,7 @@ import { dateField } from '$test/beds/forms/dateField.ts';
 import { dateFieldDialog } from '$test/beds/forms/dateFieldDialog.ts';
 import { describeDateFieldMenu } from '$test/beds/forms/describeDateFieldMenu.ts';
 import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
+import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { isMenuRowChecked } from '$test/beds/subnav/isMenuRowChecked.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
@@ -356,7 +357,7 @@ describe('component: DropMenu', () => {
       },
     );
 
-    it("should check its status at the row's end, in the link colour, then offer Drop", async () => {
+    it('should mark its status in the link colour, with no check, then offer Drop', async () => {
       renderStatus(SILO_DROP_SHOW, { isComplete: false });
       await openStatus('Watching');
 
@@ -365,6 +366,7 @@ describe('component: DropMenu', () => {
       });
       expect(current).toBeChecked();
       expect(isMenuRowChecked(current)).toBe(true);
+      expect(glyphClasses(current)).toEqual([]);
       expect(current.querySelector('.trakt-menu-glyph .drop-menu-status-dot'))
         .toHaveAttribute('data-status', 'watching');
       expect(readMenuRows()).toEqual(['Drop']);

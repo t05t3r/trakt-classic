@@ -25,7 +25,6 @@
   {value}
   choices={CHOICES}
   {onChange}
-  align="end"
   changed={value !== DEFAULT_DISCOVER_PERIOD}
 >
   {#snippet icon()}

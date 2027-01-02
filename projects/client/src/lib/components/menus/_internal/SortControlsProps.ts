@@ -15,5 +15,4 @@ export type SortControlsProps<K extends string> = {
     }
   >;
   onReverse: () => void;
-  align?: ChoiceMenuProps<K>['align'];
 };

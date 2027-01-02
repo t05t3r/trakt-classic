@@ -8,8 +8,6 @@ export type OptionsPanel = {
   closeAfter: (apply: () => void) => void;
   // Adds a control's "off its default" to the gear's dot; returns its removal.
   report: (read: () => boolean) => () => void;
-  // The row is folded: the gear's panel holds the controls, each at its row's start.
-  isFolded: () => boolean;
 };
 
 const OPTIONS_PANEL_KEY = Symbol('options-panel');
@@ -19,7 +17,6 @@ const NO_PANEL: OptionsPanel = {
   close: NOOP_FN,
   closeAfter: (apply) => apply(),
   report: () => NOOP_FN,
-  isFolded: () => false,
 };
 
 export function setOptionsPanel(panel: OptionsPanel): void {

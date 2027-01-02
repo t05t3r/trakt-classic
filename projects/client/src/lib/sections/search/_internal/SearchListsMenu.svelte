@@ -23,6 +23,5 @@
   {value}
   choices={CHOICES}
   {onChange}
-  align="end"
   changed={value !== DEFAULT_LISTS_TYPE}
 />

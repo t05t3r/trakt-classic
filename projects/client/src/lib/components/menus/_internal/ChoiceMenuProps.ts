@@ -24,8 +24,8 @@ type ChoiceMenuFrame<K extends string> = {
   // Picking the checked row reports through `onRepick`, if given, not `onChange`.
   onRepick?: () => void;
   isLimited?: MenuProps['isLimited'];
-  align?: MenuProps['align'];
   // Drawn on the trigger in place of its text; the shown label moves to its tooltip.
+  // The menu then opens from its trigger's end, else from its start.
   icon?: Snippet;
   // Off its page's default, so its trigger lights.
   changed?: boolean;

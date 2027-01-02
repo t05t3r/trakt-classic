@@ -68,12 +68,7 @@
     if (!start) retention.settle(row);
   });
 
-  setOptionsPanel({
-    close,
-    closeAfter,
-    report,
-    isFolded: () => $isFolded,
-  });
+  setOptionsPanel({ close, closeAfter, report });
 
   const isPinnedInStart = $derived(pinned !== undefined && !$isFolded);
   const pinnedRowSide = $derived($isFolded ? pinned?.foldedSide : undefined);

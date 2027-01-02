@@ -14,7 +14,6 @@
     isEndInset = false,
     isInert = false,
     isLimited = false,
-    isTriggerWide = false,
     focusOnClose,
   }: MenuProps = $props();
   // The content drops its own id, so the menu element carries the one the
@@ -75,7 +74,6 @@
             {id}
             class="trakt-menu"
             data-limited={isLimited || undefined}
-            data-trigger-wide={isTriggerWide || undefined}
             data-end-inset={isEndInset || undefined}
           >
             {@render children()}
@@ -98,7 +96,7 @@
     @include menu-panel-look;
 
     box-sizing: border-box;
-    min-width: var(--dropdown-min-width);
+    min-width: var(--bits-dropdown-menu-anchor-width);
     max-height: var(--menu-available-height);
     overflow-y: auto;
     padding-block: var(--ni-5);
@@ -110,10 +108,6 @@
         var(--menu-available-height),
         var(--dropdown-limit-height)
       );
-    }
-
-    &[data-trigger-wide] {
-      width: var(--bits-dropdown-menu-anchor-width);
     }
   }
 </style>
