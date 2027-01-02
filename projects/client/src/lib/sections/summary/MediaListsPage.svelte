@@ -54,7 +54,6 @@
   const SORT_LABELS: Readonly<Record<MediaListsSort, () => string>> = {
     popular: m.button_text_sort_popularity,
     likes: m.button_text_sort_reactions,
-    comments: m.button_text_sort_comments,
     items: m.button_text_sort_items,
     added: m.button_text_sort_added_date,
     updated: m.button_text_sort_updated_date,

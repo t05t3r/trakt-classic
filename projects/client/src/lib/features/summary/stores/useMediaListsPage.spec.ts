@@ -38,6 +38,7 @@ describe('store: useMediaListsPage', () => {
       { search: '?sort=likes', sort: 'likes' },
       { search: '?sort=updated', sort: 'updated' },
       { search: '?sort=likes,desc', sort: 'popular' },
+      { search: '?sort=comments', sort: 'popular' },
     ])('should read $search as $sort', async ({ search, sort }) => {
       openAt(`${LISTS_PATH}${search}`);
       const page = await renderPage();

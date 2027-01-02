@@ -12,8 +12,10 @@ import { countStats } from '$test/beds/stats/countStats.ts';
 import { countStatTexts } from '$test/beds/stats/countStatTexts.ts';
 import { queryCountStat } from '$test/beds/stats/queryCountStat.ts';
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
+import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { OFF_MENU_LIST_SORT } from '$mocks/data/lists/OFF_MENU_LIST_SORT.ts';
 import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
 import { PartlyWatchedWatchlistResponseMock } from '$mocks/data/users/response/PartlyWatchedWatchlistResponseMock.ts';
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
@@ -32,9 +34,12 @@ import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { pressMenuCheckbox } from '$test/beds/menus/pressMenuCheckbox.ts';
+import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
+import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
+import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
@@ -46,6 +51,7 @@ import {
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { fakeReadGrace } from '$test/beds/store/fakeReadGrace.ts';
+import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
 import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
 import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
@@ -60,7 +66,7 @@ const SLUG = ExtendedUserSettingsMappedMock.slug;
 const PATHS = { watchlist: WATCHLIST_PATH, favorites: FAVORITES_PATH } as const;
 
 type RenderPageParams =
-  & { list?: keyof typeof PATHS }
+  & { list?: keyof typeof PATHS; defaultSort?: SortParam<string> }
   & (
     | { search?: string; follows?: never }
     // page.url then follows each replace the page makes from `search`.
@@ -68,7 +74,7 @@ type RenderPageParams =
   );
 
 async function renderPage(
-  { list = 'watchlist', search, follows }: RenderPageParams = {},
+  { list = 'watchlist', defaultSort, search, follows }: RenderPageParams = {},
 ) {
   if (follows) {
     followNavigations(PATHS[list], search);
@@ -76,7 +82,7 @@ async function renderPage(
     openAt(`${PATHS[list]}${search ?? ''}`);
   }
   const { container, userLoaded, hooks } = renderComponent(BuiltInListPage, {
-    props: { list, slug: SLUG },
+    props: { list, slug: SLUG, defaultSort },
     factory: () => ({
       waitForLateRequests: useWaitForLateRequests(),
       invalidate: useInvalidator().invalidate,
@@ -348,6 +354,51 @@ describe('section: BuiltInListPage', () => {
       await screen.findAllByRole('button', { name: /^Mark .* as watched$/ });
       expect(rankBadges(container)).toEqual([]);
       expect(container.querySelector('[data-action="favorite"]')).toBeNull();
+    });
+
+    describe("at the viewer's own order", () => {
+      const readItemsAt = (
+        { defaultSort, search }: Pick<
+          RenderPageParams,
+          'defaultSort' | 'search'
+        >,
+      ) =>
+        captureRequests(async () => {
+          const { container } = await renderPage({ defaultSort, search });
+          await waitFor(() =>
+            expect(posterGridCells(container)).not.toHaveLength(0)
+          );
+        }, { pathIncludes: `${WATCHLIST_PATH}/` });
+
+      it('should read a bare URL in that order', async () => {
+        const requests = await readItemsAt({
+          defaultSort: { by: 'added', how: 'asc' },
+        });
+
+        expect(requests).toEqual([`GET ${WATCHLIST_PATH}/all/added/asc`]);
+        expect(isTriggerChanged('Sort: Added Date')).toBe(false);
+      });
+
+      it("should read the URL's sort over it", async () => {
+        const requests = await readItemsAt({
+          defaultSort: { by: 'added', how: 'asc' },
+          search: '?sort=title,desc',
+        });
+
+        expect(requests).toEqual([`GET ${WATCHLIST_PATH}/all/title/desc`]);
+        expect(isTriggerChanged('Sort: Title')).toBe(true);
+      });
+
+      it('should lead the sort menu with a key it lacks, as List order', async () => {
+        const requests = await readItemsAt({ defaultSort: OFF_MENU_LIST_SORT });
+
+        expect(requests)
+          .toEqual([`GET ${WATCHLIST_PATH}/all/imdb_rating/desc`]);
+        await openMenuByClick('Sort: List order', 'Sort by');
+        expect(readMenuRows('menuitemradio').slice(0, 2))
+          .toEqual(['List order', 'Rank']);
+        expect(readCheckedMenuRow()).toBe('List order');
+      });
     });
 
     describe('states', () => {
@@ -656,7 +707,7 @@ describe('section: BuiltInListPage', () => {
       );
     });
 
-    it('should hand the toolbar no likes or comments', async () => {
+    it('should hand the toolbar no likes', async () => {
       serveWatchlist({
         body: PartlyWatchedWatchlistResponseMock,
         itemCount: 3,
@@ -667,7 +718,6 @@ describe('section: BuiltInListPage', () => {
         expect(countStat('Items')).toHaveTextContent(/^3 Items$/)
       );
       expect(queryCountStat('Likes')).toBeNull();
-      expect(queryCountStat('Comments')).toBeNull();
     });
   });
 });

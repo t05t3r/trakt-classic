@@ -8,7 +8,7 @@ import type { ListSocialStatsProps } from './ListSocialStatsProps.ts';
 type SocialCounts = ListSocialStatsProps['counts'];
 
 export type MediaListRowProps = {
-  // A Built-in list has no likes, comments or privacy of its own.
+  // A Built-in list has no likes or privacy of its own.
   list:
     & Pick<MediaListSummary, 'name' | 'description' | 'type'>
     & Partial<Pick<MediaListSummary, 'privacy'>>

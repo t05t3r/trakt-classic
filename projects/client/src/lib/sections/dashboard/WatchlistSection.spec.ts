@@ -6,6 +6,7 @@ import { useRowCount } from '$lib/stores/useRowCount.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
 import { WATCHLIST_MOVIE_ROW } from '$mocks/data/sync/WATCHLIST_MOVIE_ROW.ts';
+import { SYNC_WATCHLIST_URL } from '$mocks/data/sync/SYNC_WATCHLIST_URL.ts';
 import { SYNC_WATCHLIST_REMOVE_URL } from '$mocks/data/sync/SYNC_WATCHLIST_REMOVE_URL.ts';
 import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
 import { server } from '$mocks/server.ts';
@@ -47,17 +48,14 @@ const EIGHTEEN_ITEMS: WatchlistResponse = Array.from(
   (_, index) => ({ ...WATCHLIST_MOVIE_ROW, id: index + 1, rank: index + 1 }),
 );
 
-// One route serves the strip's preview and the ids-only watchlist Snapshot.
+// The strip's preview, and the ids-only watchlist Snapshot beside it.
 function serve(
   answer: () => Response | Promise<Response>,
   snapshot: () => WatchlistResponse = () => [],
 ) {
   server.use(
-    http.get(WATCHLIST_URL, ({ request }) => {
-      const extended = new URL(request.url).searchParams.get('extended');
-      if (extended === 'full,images') return answer();
-      return pagedResponse({ body: snapshot() });
-    }),
+    http.get(SYNC_WATCHLIST_URL, answer),
+    http.get(WATCHLIST_URL, () => pagedResponse({ body: snapshot() })),
   );
 }
 
@@ -116,6 +114,10 @@ function seeMore(region: HTMLElement) {
   return within(region).getByRole('link', { name: /on your watchlist$/ });
 }
 
+function helpLine(region: HTMLElement) {
+  return region.querySelector('.help-text');
+}
+
 function subtitleLines(card: HTMLElement) {
   return [...card.querySelectorAll('.card-subtitle')].map((line) =>
     line.textContent
@@ -126,24 +128,45 @@ describe('section: WatchlistSection', () => {
   beforeEach(() => setLayout('desktop'));
 
   describe('header', () => {
-    it('should hold the header with its spinner, help line and no body while loading', async () => {
+    it('should hold the header with its spinner, no help line and no body while loading', async () => {
       serve(holdResponse(() => pagedResponse({ body: [] })).answer);
 
       const region = await renderSection(SECTION);
 
       expectLoadingHeader(region, 'Watchlist');
-      expect(region.querySelector('.help-text'))
-        .toHaveTextContent('Sorted by Rank');
+      expect(helpLine(region)).toBeNull();
       expect(cards(region, CARD_SELECTOR)).toEqual([]);
     });
 
-    it('should end the help line with the down arrow', async () => {
-      const region = await renderSection(SECTION);
+    it.each([
+      { sortBy: 'rank', sortHow: 'asc', text: 'Sorted by Rank', arrow: 'up' },
+      {
+        sortBy: 'added',
+        sortHow: 'desc',
+        text: 'Sorted by Added Date',
+        arrow: 'down',
+      },
+      {
+        sortBy: 'imdb_rating',
+        sortHow: 'desc',
+        text: 'Sorted by List order',
+        arrow: 'down',
+      },
+    ])(
+      'should name the order $sortBy $sortHow in the help line, which ends with the $arrow arrow',
+      async ({ sortBy, sortHow, text, arrow }) => {
+        serve(() =>
+          pagedResponse({ body: WatchlistPreviewResponseMock, sortBy, sortHow })
+        );
+        const region = await renderSection(SECTION);
+        await readyCards({ region, selector: CARD_SELECTOR, count: 6 });
 
-      const arrow = region.querySelector('.help-text svg');
-      expect(arrow).toHaveClass('tabler-icon-arrow-down');
-      expect(arrow).toHaveAttribute('aria-hidden', 'true');
-    });
+        expect(helpLine(region)?.textContent?.trim()).toBe(text);
+        const icon = helpLine(region)?.querySelector('svg');
+        expect(icon).toHaveClass(`tabler-icon-arrow-${arrow}`);
+        expect(icon).toHaveAttribute('aria-hidden', 'true');
+      },
+    );
 
     it('should drop the gap under its help text', async () => {
       const region = await renderSection(SECTION);
@@ -202,7 +225,7 @@ describe('section: WatchlistSection', () => {
   });
 
   describe('states', () => {
-    it('should show the empty box, keeping the see-more with its count of 0, for an empty watchlist', async () => {
+    it('should show the empty box, with no help line, keeping the see-more with its count of 0, for an empty watchlist', async () => {
       serve(() => pagedResponse({ body: [], itemCount: 0 }));
 
       const region = await renderSection(SECTION);
@@ -210,19 +233,21 @@ describe('section: WatchlistSection', () => {
       expect(await within(region).findByText('Your watchlist is empty.'))
         .toBeVisible();
       expect(region).toHaveAttribute('aria-busy', 'false');
+      expect(helpLine(region)).toBeNull();
       expect(seeMore(region)).toHaveAttribute('href', '/users/me/watchlist');
       expect(seeMore(region)).toHaveTextContent('All 0 items');
       expect(seeMore(region))
         .toHaveAccessibleName('All 0 items on your watchlist');
     });
 
-    it('should show the error box, the see-more without a count, and load the cards on Retry', async () => {
+    it('should show the error box, no help line, the see-more without a count, and load the cards on Retry', async () => {
       serve(notFound);
       const region = await renderSection(SECTION);
       const retry = await within(region).findByRole('button', {
         name: 'Retry',
       });
       expect(region).toHaveTextContent("Couldn't load this section.");
+      expect(helpLine(region)).toBeNull();
       expect(seeMore(region)).toHaveTextContent('All items');
 
       serve(() =>
@@ -236,7 +261,7 @@ describe('section: WatchlistSection', () => {
   });
 
   describe('cards', () => {
-    it('should render one card per item, in rank order', async () => {
+    it('should render one card per item, in the order they come', async () => {
       const region = await renderSection(SECTION);
 
       expect(

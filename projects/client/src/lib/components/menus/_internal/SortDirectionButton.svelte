@@ -14,6 +14,11 @@
   const Glyph = $derived(
     direction === 'asc' ? IconSortAscending : IconSortDescending,
   );
+  const order = $derived(
+    direction === 'asc'
+      ? m.tooltip_text_sort_ascending()
+      : m.tooltip_text_sort_descending(),
+  );
   const blockedState = $derived(
     toBlockedState({
       label,
@@ -30,7 +35,7 @@
   aria-pressed={isReversed}
   onclick={onReverse}
   {...blockedState.isBlocked ? INERT_TRIGGER_PROPS : {}}
-  {@attach hint(() => blockedState.hint ?? { content: label })}
+  {@attach hint(() => blockedState.hint ?? { content: order })}
 >
   <Glyph aria-hidden="true" />
 </button>

@@ -225,7 +225,7 @@ describe('section: ListDetailPage', () => {
         pagePath: `${FOREIGN.pagePath}${search}`,
       });
 
-      await expectNothingMatches(container, ['892 Likes', '2 Comments']);
+      await expectNothingMatches(container, ['892 Likes']);
     },
   );
 
@@ -244,7 +244,7 @@ describe('section: ListDetailPage', () => {
     );
   });
 
-  it("should hand the toolbar the List's likes and comments", async () => {
+  it("should hand the toolbar the List's likes", async () => {
     servePaged({
       url: FOREIGN.itemsRead.url,
       body: PartlyWatchedWatchlistResponseMock,
@@ -255,7 +255,6 @@ describe('section: ListDetailPage', () => {
     await waitFor(() =>
       expect(countStat('Likes')).toHaveTextContent(/^892 Likes$/)
     );
-    expect(countStat('Comments')).toHaveTextContent(/^2 Comments$/);
   });
 
   it('should show the empty text for an empty List', async () => {

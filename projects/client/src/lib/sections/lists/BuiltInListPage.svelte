@@ -6,19 +6,24 @@
   } from '$lib/features/lists/LIST_TYPES.ts';
   import { useListItems } from '$lib/features/lists/stores/useListItems.ts';
   import { useListParams } from '$lib/features/lists/stores/useListParams.ts';
+  import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
   import ListGridPage from './ListGridPage.svelte';
   import type { ListGridDescriptor } from './ListGridPageProps.ts';
 
   type BuiltInListPageProps = {
     list: keyof typeof BUILT_IN_LISTS;
     slug: string;
+    defaultSort?: SortParam<string>;
   };
 
-  const { list, slug }: BuiltInListPageProps = $props();
+  const { list, slug, defaultSort }: BuiltInListPageProps = $props();
 
-  // Each route passes a constant list, so the params made here serve the page's whole life.
+  // Each route passes a constant list, and an open page keeps the order it opened at.
   // svelte-ignore state_referenced_locally
-  const params = useListParams<ListDisplayType>({ types: LIST_TYPES[list] });
+  const params = useListParams<ListDisplayType>({
+    types: LIST_TYPES[list],
+    defaultSort,
+  });
 
   const descriptor: ListGridDescriptor = $derived.by(() => {
     const { title, description, emptyText, href, ...flags } =

@@ -3,8 +3,8 @@ import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { time } from '$lib/utils/timing/time.ts';
 import { WatchlistPreviewMappedMock } from '$mocks/data/sync/mapped/WatchlistPreviewMappedMock.ts';
 import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
+import { SYNC_WATCHLIST_URL } from '$mocks/data/sync/SYNC_WATCHLIST_URL.ts';
 import { WATCHLIST_REFETCH_ACTIONS } from '$mocks/data/sync/WATCHLIST_REFETCH_ACTIONS.ts';
-import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
 import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
 import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
 import type { PagedResponseParams } from '$test/beds/request/pagedResponse.ts';
@@ -15,7 +15,7 @@ import { watchlistPreviewQuery } from './watchlistPreviewQuery.ts';
 
 function serve(params: Omit<PagedResponseParams, 'body'> = {}) {
   servePaged({
-    url: WATCHLIST_URL,
+    url: SYNC_WATCHLIST_URL,
     body: WatchlistPreviewResponseMock,
     ...params,
   });
@@ -26,7 +26,7 @@ function readPreview() {
 }
 
 describe('watchlistPreviewQuery', () => {
-  it('should map every type of watchlist item in rank order', async () => {
+  it('should map every type of watchlist item, in the order they come', async () => {
     const preview = await readPreview();
 
     expect(preview?.entries).toEqual(WatchlistPreviewMappedMock);
@@ -57,9 +57,9 @@ describe('watchlistPreviewQuery', () => {
     expect(preview?.itemCount).toBeUndefined();
   });
 
-  it('should ask for the first 18 items by rank with their images', async () => {
+  it("should ask for the first 18 items in the viewer's own order, with their images", async () => {
     const searches = recordSearches(
-      WATCHLIST_URL,
+      SYNC_WATCHLIST_URL,
       WatchlistPreviewResponseMock,
     );
 
@@ -75,6 +75,51 @@ describe('watchlistPreviewQuery', () => {
     ]);
   });
 
+  describe('order', () => {
+    it.each([
+      { sortBy: 'added', sortHow: 'desc' },
+      { sortBy: 'title', sortHow: 'asc' },
+      { sortBy: 'imdb_rating', sortHow: 'desc' },
+    ])(
+      'should read the order its headers name, $sortBy $sortHow',
+      async ({ sortBy, sortHow }) => {
+        serve({ sortBy, sortHow });
+
+        const preview = await readPreview();
+
+        expect(preview?.order).toEqual({ by: sortBy, how: sortHow });
+      },
+    );
+
+    it.each([
+      { name: 'an absent key', headers: { sortHow: 'desc' } },
+      {
+        name: 'an ill-formed key',
+        headers: { sortBy: 'added/desc', sortHow: 'desc' },
+      },
+    ])('should read $name as Rank ascending', async ({ headers }) => {
+      serve(headers);
+
+      const preview = await readPreview();
+
+      expect(preview?.order).toEqual({ by: 'rank', how: 'asc' });
+    });
+
+    it.each([
+      { name: 'no direction', headers: { sortBy: 'added' } },
+      {
+        name: 'an unknown direction',
+        headers: { sortBy: 'added', sortHow: 'sideways' },
+      },
+    ])('should read a key with $name as ascending', async ({ headers }) => {
+      serve(headers);
+
+      const preview = await readPreview();
+
+      expect(preview?.order).toEqual({ by: 'added', how: 'asc' });
+    });
+  });
+
   it('should keep its data fresh for 3 hours', () => {
     expect(watchlistPreviewQuery().staleTime).toBe(time.hours(3));
   });
@@ -88,7 +133,7 @@ describe('watchlistPreviewQuery', () => {
         );
 
         expect(await invalidate(action)).toEqual([
-          'GET /sync/watchlist/all/rank/asc',
+          'GET /sync/watchlist',
         ]);
       },
     );

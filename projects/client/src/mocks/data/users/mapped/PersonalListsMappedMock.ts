@@ -7,8 +7,6 @@ export const PersonalListsMappedMock: MediaListSummary[] = [
     'id': 5678,
     'key': 'list-5678',
     'likeCount': 892,
-    'commentCount': 2,
-    'allowComments': true,
     'name': 'My personal list',
     'slug': 'my-personal-list',
     'user': UserProfileHarryMappedMock,

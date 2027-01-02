@@ -108,17 +108,24 @@ describe('component: SortControls', () => {
       .toHaveAttribute('aria-hidden', 'true');
   });
 
-  it("should show the direction button's name in a tooltip on a hover", async () => {
-    stubClientRects();
-    renderControls();
+  it.each(
+    [
+      { direction: 'asc', word: 'Ascending' },
+      { direction: 'desc', word: 'Descending' },
+    ] as const,
+  )(
+    'should say "$word" in a tooltip on a hover, under the same name, at $direction',
+    async ({ direction, word }) => {
+      stubClientRects();
+      renderControls({ facts: { ...PROPS.facts, direction } });
 
-    await userEvent.hover(button('Sort direction'));
+      await userEvent.hover(button('Sort direction'));
 
-    await waitFor(() =>
-      expect(button('Sort direction'))
-        .toHaveAccessibleDescription('Sort direction')
-    );
-  });
+      await waitFor(() =>
+        expect(button('Sort direction')).toHaveAccessibleDescription(word)
+      );
+    },
+  );
 
   it('should report a press of the direction', async () => {
     const onReverse = vi.fn();

@@ -4,6 +4,7 @@
   import SeeMoreLink from '$lib/components/headers/SeeMoreLink.svelte';
   import RowRevealGrid from '$lib/components/pagination/RowRevealGrid.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
+  import { toListSortLabel } from '$lib/features/lists/toListSortLabel.ts';
   import MediaPosterCard from '$lib/features/media-card/components/MediaPosterCard.svelte';
   import { toListItemCard } from '$lib/features/media-card/toListItemCard.ts';
   import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
@@ -14,6 +15,7 @@
   import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import IconArrowDown from '@tabler/icons-svelte/icons/arrow-down';
+  import IconArrowUp from '@tabler/icons-svelte/icons/arrow-up';
   import IconListCheck from '@tabler/icons-svelte/icons/list-check';
 
   const ROW_MAX = 3;
@@ -36,6 +38,18 @@
     }),
   );
 
+  // The help line comes with its cards.
+  const order = $derived(
+    status.kind === 'ready' ? $query.data?.order : undefined,
+  );
+  const helpLine = $derived(
+    order &&
+      m.text_dashboard_help_watchlist({ sort: toListSortLabel(order.by) }),
+  );
+  const HelpArrow = $derived(
+    order?.how === 'asc' ? IconArrowUp : IconArrowDown,
+  );
+
   const itemCount = $derived($query.data?.itemCount);
   const count = $derived(
     itemCount == null ? undefined : toGroupedNumber(itemCount),
@@ -48,8 +62,8 @@
 </script>
 
 {#snippet helpText()}
-  {m.text_dashboard_help_watchlist()}
-  <IconArrowDown class="watchlist-help-arrow" aria-hidden="true" />
+  {helpLine}
+  <HelpArrow class="watchlist-help-arrow" aria-hidden="true" />
 {/snippet}
 
 {#snippet tools()}
@@ -65,7 +79,7 @@
     header={{
       title: m.list_title_watchlist(),
       icon: IconListCheck,
-      helpText,
+      helpText: helpLine ? helpText : undefined,
       helpTextGap: 'none',
       tools,
     }}

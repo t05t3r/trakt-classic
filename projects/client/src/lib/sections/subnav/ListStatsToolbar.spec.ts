@@ -443,21 +443,20 @@ describe('section: ListStatsToolbar', () => {
       expect(queryCountStat('Items')).toBeNull();
     });
 
-    describe("a List's likes and comments", () => {
-      it('should show the likes, then the comments, after the items', async () => {
+    describe("a List's likes", () => {
+      it('should show the likes after the items', async () => {
         const { container } = await renderToolbar({
           reading: ONE_PAGE,
           watched: SHARE,
           socialCounts: LIST_SOCIAL_COUNTS,
         });
 
-        expect(countStatLabels(container).slice(-3))
-          .toEqual(['Items', 'Likes', 'Comments']);
+        expect(countStatLabels(container).slice(-2))
+          .toEqual(['Items', 'Likes']);
         expect(countStat('Likes')).toHaveTextContent(/^4,161 Likes$/);
-        expect(countStat('Comments')).toHaveTextContent(/^2 Comments$/);
       });
 
-      it('should leave their words to the tooltip, as the other stats', async () => {
+      it('should leave their word to the tooltip, as the other stats', async () => {
         await renderToolbar({
           reading: ONE_PAGE,
           watched: SHARE,
@@ -465,7 +464,6 @@ describe('section: ListStatsToolbar', () => {
         });
 
         expect(countStat('Likes')).not.toHaveAttribute('data-label');
-        expect(countStat('Comments')).not.toHaveAttribute('data-label');
       });
 
       it('should like the List from its likes stat', async () => {
@@ -485,12 +483,11 @@ describe('section: ListStatsToolbar', () => {
         );
       });
 
-      it('should show neither without the counts, as on the Watchlist and Favorites', async () => {
+      it('should show none without the counts, as on the Watchlist and Favorites', async () => {
         await renderToolbar({ reading: ONE_PAGE, watched: SHARE });
 
         expect(countStat('Items')).toBeInTheDocument();
         expect(queryCountStat('Likes')).toBeNull();
-        expect(queryCountStat('Comments')).toBeNull();
       });
 
       it('should hold them back with the other stats while the items load', async () => {

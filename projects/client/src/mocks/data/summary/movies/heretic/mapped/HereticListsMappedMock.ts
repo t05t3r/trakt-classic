@@ -7,8 +7,6 @@ export const HereticListsMappedMock: MediaListSummary[] = [
     'id': 1234,
     'key': 'list-1234',
     'likeCount': 4161,
-    'commentCount': 5,
-    'allowComments': true,
     'name': 'Heretics only',
     'slug': 'heretics-only',
     'user': UserProfileHarryMappedMock,

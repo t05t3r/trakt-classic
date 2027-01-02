@@ -1,7 +1,7 @@
 import { ShowDevsResponseMock } from '$mocks/data/summary/shows/devs/ShowDevsResponseMock.ts';
 import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
 import { ShowSiloMinimalResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloMinimalResponseMock.ts';
-import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
+import { SYNC_WATCHLIST_URL } from '$mocks/data/sync/SYNC_WATCHLIST_URL.ts';
 import { HIDE_PROGRESS_URL } from '$mocks/data/users/HIDE_PROGRESS_URL.ts';
 import { HiddenSeasonsAllSiloResponseMock } from '$mocks/data/users/response/HiddenSeasonsAllSiloResponseMock.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
@@ -60,7 +60,7 @@ function renderWall(
 ) {
   serveUpNext(answer);
   if (!withWatchlist) {
-    servePaged({ url: WATCHLIST_URL, body: [] });
+    servePaged({ url: SYNC_WATCHLIST_URL, body: [] });
   }
   const { container } = renderComponent(HeroPosterWall, { props: {} });
   return container;

@@ -464,7 +464,7 @@ describe('section: MediaListsPage', () => {
   });
 
   describe('the Sort menu', () => {
-    it('should offer the six sorts, unlit on Popularity', async () => {
+    it('should offer the five sorts, unlit on Popularity', async () => {
       await renderPage();
 
       expect(isTriggerChanged('Sort: Popularity')).toBe(false);
@@ -474,7 +474,6 @@ describe('section: MediaListsPage', () => {
       expect(readMenuRows('menuitemradio')).toEqual([
         'Popularity',
         'Reactions',
-        'Comments',
         'Items',
         'Added Date',
         'Updated Date',

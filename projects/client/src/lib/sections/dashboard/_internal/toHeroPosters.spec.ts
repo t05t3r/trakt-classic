@@ -28,7 +28,7 @@ function thumbs(prefix: string, count: number) {
 }
 
 describe('util: toHeroPosters', () => {
-  it("should give Up Next's posters, then the Watchlist's in rank order", () => {
+  it("should give Up Next's posters, then the Watchlist's in the order they come", () => {
     const posters = toHeroPosters({
       upNext: [upNext('/u-1.jpg'), upNext('/u-2.jpg')],
       watchlist: [watchlisted('/w-1.jpg'), watchlisted('/w-2.jpg')],

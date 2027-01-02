@@ -23,7 +23,7 @@ export type ListStatsToolbarProps<T extends ListDisplayType> = {
   watched?: WatchedCount | null;
   // The live values' reading; no stat shows until it is known.
   reading?: ListStatsReading;
-  // A List's likes and comments, shown after the items; a Built-in list has none.
+  // A List's likes, shown after the items; a Built-in list has none.
   socialCounts?: ListSocialStatsProps['counts'];
   host: ToolbarHost;
 };

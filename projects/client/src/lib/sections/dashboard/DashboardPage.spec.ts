@@ -1,7 +1,7 @@
 import { UpNextResponseMock } from '$mocks/data/sync/response/UpNextResponseMock.ts';
 import { ActivityHistoryResponseMock } from '$mocks/data/users/response/ActivityHistoryResponseMock.ts';
 import { HISTORY_URL } from '$mocks/data/users/HISTORY_URL.ts';
-import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
+import { SYNC_WATCHLIST_URL } from '$mocks/data/sync/SYNC_WATCHLIST_URL.ts';
 import { SILO_ROW } from '$mocks/data/calendars/SILO_ROW.ts';
 import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
@@ -303,7 +303,7 @@ describe('section: DashboardPage', () => {
 
   it('should leave the hero without a poster wall when Up Next and the Watchlist are empty', async () => {
     serveUpNext(noContent);
-    servePaged({ url: WATCHLIST_URL, body: [] });
+    servePaged({ url: SYNC_WATCHLIST_URL, body: [] });
     const container = await renderPage();
 
     const upNext = screen.getByRole('region', { name: 'Up Next' });

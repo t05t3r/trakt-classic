@@ -11,7 +11,6 @@ import { recordWrites } from '$test/beds/request/recordWrites.ts';
 import { serveLikedLists } from '$test/beds/request/serveLikedLists.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
 import { countStatTexts } from '$test/beds/stats/countStatTexts.ts';
-import { queryCountStat } from '$test/beds/stats/queryCountStat.ts';
 import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
 import { LIST_LIKE_URL } from '$mocks/data/lists/LIST_LIKE_URL.ts';
 import { LIST_SOCIAL_COUNTS } from '$mocks/data/lists/LIST_SOCIAL_COUNTS.ts';
@@ -58,87 +57,45 @@ describe('component: ListSocialStats', () => {
     expect(likes()).toHaveTextContent(/^0 Likes$/);
   });
 
-  it('should show the comments after the likes, under the filled message glyph', async () => {
+  it('should show the likes alone', async () => {
     const { container } = await renderStats({ counts: LIST_SOCIAL_COUNTS });
 
-    expect(countStatTexts(container))
-      .toEqual(['4,161 Likes', '2 Comments']);
-    expect(glyphClasses(countStat('Comments'))).toEqual([
-      expect.stringContaining('tabler-icon-message-circle-filled'),
-    ]);
+    expect(countStatTexts(container)).toEqual(['4,161 Likes']);
   });
 
-  it('should show the likes but no comments when the list does not allow them', async () => {
-    await renderStats({
-      counts: { ...LIST_SOCIAL_COUNTS, allowComments: false },
-    });
-
-    expect(likes()).toBeInTheDocument();
-    expect(queryCountStat('Comments')).toBeNull();
-  });
-
-  it('should show the likes but no comments when the list has none', async () => {
-    await renderStats({ counts: { ...LIST_SOCIAL_COUNTS, commentCount: 0 } });
-
-    expect(likes()).toBeInTheDocument();
-    expect(queryCountStat('Comments')).toBeNull();
-  });
-
-  it('should draw both glyphs large', async () => {
+  it('should draw the glyph large', async () => {
     await renderStats({ counts: LIST_SOCIAL_COUNTS });
 
-    expect(
-      ['Likes', 'Comments'].map((label) =>
-        countStat(label).getAttribute('data-size')
-      ),
-    ).toEqual(['lg', 'lg']);
+    expect(likes()).toHaveAttribute('data-size', 'lg');
   });
 
-  it('should show both labels where the caller asks', async () => {
+  it('should show the label where the caller asks', async () => {
     await renderStats({ counts: LIST_SOCIAL_COUNTS, labelShown: 'wide' });
 
-    expect(
-      ['Likes', 'Comments'].map((label) =>
-        countStat(label).getAttribute('data-label')
-      ),
-    ).toEqual(['wide', 'wide']);
+    expect(likes()).toHaveAttribute('data-label', 'wide');
   });
 
-  it('should hide both labels by default', async () => {
+  it('should hide the label by default', async () => {
     await renderStats({ counts: LIST_SOCIAL_COUNTS });
 
-    expect(
-      ['Likes', 'Comments'].map((label) =>
-        countStat(label).hasAttribute('data-label')
-      ),
-    ).toEqual([false, false]);
-  });
-
-  it('should leave the comments a plain stat', async () => {
-    await renderStats({ counts: LIST_SOCIAL_COUNTS });
-
-    expect(screen.getAllByRole('button')).toEqual([likes()]);
+    expect(likes()).not.toHaveAttribute('data-label');
   });
 
   describe('the like toggle', () => {
-    it('should be a button named by the likes, not pressed, on a List the viewer does not like', async () => {
+    it('should be the only button, named by the likes, not pressed, on a List the viewer does not like', async () => {
       await renderStats({ counts: LIST_SOCIAL_COUNTS });
 
       const toggle = screen.getByRole('button', { name: '4,161 Likes' });
       expect(toggle).toHaveAttribute('aria-pressed', 'false');
       expect(toggle).toHaveAttribute('aria-busy', 'false');
+      expect(screen.getAllByRole('button')).toEqual([likes()]);
     });
 
-    it("should be pressed, the likes under a filled thumb-up and the comments' glyph kept, on a List the viewer likes", async () => {
+    it('should be pressed, the likes under a filled thumb-up, on a List the viewer likes', async () => {
       await renderStats({ counts: LIKED_COUNTS });
 
       await waitForLiked();
-      expect(
-        ['Likes', 'Comments'].map((label) => glyphClasses(countStat(label))),
-      ).toEqual([
-        FILLED_THUMB,
-        [expect.stringContaining('tabler-icon-message-circle-filled')],
-      ]);
+      expect(glyphClasses(likes())).toEqual(FILLED_THUMB);
     });
 
     it('should show the outline thumb, offer the like and send nothing on a click while the liked Lists read is not known', async () => {

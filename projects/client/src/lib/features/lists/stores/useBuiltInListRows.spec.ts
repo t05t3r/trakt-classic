@@ -7,6 +7,7 @@ import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { WatchlistPreviewMappedMock } from '$mocks/data/sync/mapped/WatchlistPreviewMappedMock.ts';
+import { SYNC_WATCHLIST_URL } from '$mocks/data/sync/SYNC_WATCHLIST_URL.ts';
 import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
 import { FAVORITES_PATH } from '$mocks/data/users/FAVORITES_PATH.ts';
 import { FAVORITES_READ_URL } from '$mocks/data/users/FAVORITES_READ_URL.ts';
@@ -48,6 +49,7 @@ describe('store: useBuiltInListRows', () => {
 
     it('should read the row at once, its count and posters unknown while the watchlist loads', async () => {
       holdRequest({ method: 'get', url: WATCHLIST_URL });
+      holdRequest({ method: 'get', url: SYNC_WATCHLIST_URL });
       const { watchlist } = await renderStore(() => useBuiltInListRows());
 
       expect(await firstValueFrom(watchlist)).toEqual({
@@ -57,7 +59,10 @@ describe('store: useBuiltInListRows', () => {
     });
 
     it('should leave the posters unknown when the watchlist fails', async () => {
-      server.use(http.get(WATCHLIST_URL, notFound));
+      server.use(
+        http.get(WATCHLIST_URL, notFound),
+        http.get(SYNC_WATCHLIST_URL, notFound),
+      );
 
       expect(await readSettled(() => useBuiltInListRows().watchlist)).toEqual({
         count: undefined,
@@ -66,13 +71,13 @@ describe('store: useBuiltInListRows', () => {
     });
 
     it('should read no posters for an empty watchlist', async () => {
-      servePaged({ url: WATCHLIST_URL, body: [] });
+      servePaged({ url: SYNC_WATCHLIST_URL, body: [] });
       const { watchlist } = await renderStore(() => useBuiltInListRows());
 
       expect(await thumbsOf(watchlist)).toEqual([]);
     });
 
-    it("should fan the preview's posters in rank order, an episode's its show's", async () => {
+    it("should fan the preview's posters in the order they come, an episode's its show's", async () => {
       const { watchlist } = await renderStore(() => useBuiltInListRows());
 
       expect(await thumbsOf(watchlist)).toEqual([
@@ -133,7 +138,7 @@ describe('store: useBuiltInListRows', () => {
     });
 
     it('should read no cover for an empty watchlist', async () => {
-      servePaged({ url: WATCHLIST_URL, body: [] });
+      servePaged({ url: SYNC_WATCHLIST_URL, body: [] });
 
       expect(await readSettled(() => useBuiltInListRows().cover))
         .toBeUndefined();

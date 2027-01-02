@@ -1,5 +1,4 @@
 <script lang="ts" generics="T extends ListDisplayType">
-  import { toChoices } from '$lib/components/menus/toChoices.ts';
   import CountStat from '$lib/components/stats/CountStat.svelte';
   import HumanizedMinutes from '$lib/components/stats/HumanizedMinutes.svelte';
   import { GENRES } from '$lib/features/filters/GENRES.ts';
@@ -9,9 +8,9 @@
   import { isListSortKey } from '$lib/features/lists/isListSortKey.ts';
   import { LIST_SORT } from '$lib/features/lists/LIST_SORT.ts';
   import type { ListDisplayType } from '$lib/features/lists/LIST_TYPES.ts';
+  import { toListSortLabel } from '$lib/features/lists/toListSortLabel.ts';
   import { toListTypeSegment } from '$lib/features/lists/toListTypeSegment.ts';
   import { toKnownItemCount } from '$lib/features/paging/toKnownItemCount.ts';
-  import type { SortBy } from '$lib/models/SortBy.ts';
   import { toWatchedItemCount } from '$lib/utils/formatting/number/toWatchedItemCount.ts';
   import { toTranslatedGenre } from '$lib/utils/formatting/string/toTranslatedGenre.ts';
   import IconClockPlay from '@tabler/icons-svelte/icons/clock-play';
@@ -28,27 +27,12 @@
   import SubnavToolbar from './SubnavToolbar.svelte';
   import TitleFilter from './TitleFilter.svelte';
 
-  const SORT_LABELS: Record<SortBy, () => string> = {
-    rank: m.button_text_sort_rank,
-    added: m.button_text_sort_added_date,
-    title: m.button_text_sort_title,
-    released: m.button_text_sort_release_date,
-    runtime: m.button_text_sort_runtime,
-    popularity: m.button_text_sort_popularity,
-    percentage: m.button_text_sort_rating,
-    votes: m.button_text_sort_votes,
-    my_rating: m.button_text_sort_my_rating,
-  };
-
   const GENRE_CHOICES = GENRES.map((genre) => ({
     value: genre,
     label: toTranslatedGenre(genre),
   }));
 
-  const SORT_CHOICES = toChoices(
-    LIST_SORT.sorts.map(({ by }) => by),
-    SORT_LABELS,
-  );
+  const SORT_KEYS = LIST_SORT.sorts.map(({ by }) => by);
 
   const { params, hasWatchedShare, watched, reading, socialCounts, host }:
     ListStatsToolbarProps<T> = $props();
@@ -61,13 +45,10 @@
 
   // A List's own sort in a key the menu lacks leads the menu as List order.
   const sortChoices = $derived.by(() => {
-    const [own] = params.sorts;
-    if (isListSortKey(own.by)) return SORT_CHOICES;
+    const [{ by: own }] = params.sorts;
+    const keys = isListSortKey(own) ? SORT_KEYS : [own, ...SORT_KEYS];
 
-    return [
-      { value: own.by, label: m.button_text_sort_list_order() },
-      ...SORT_CHOICES,
-    ];
+    return keys.map((value) => ({ value, label: toListSortLabel(value) }));
   });
 
   const typeChoices = $derived(

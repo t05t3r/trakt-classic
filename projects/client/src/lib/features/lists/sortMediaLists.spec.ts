@@ -5,7 +5,7 @@ import { sortMediaLists } from './sortMediaLists.ts';
 
 type ListValues = Pick<
   MediaListSummary,
-  'likeCount' | 'commentCount' | 'count' | 'createdAt' | 'updatedAt'
+  'likeCount' | 'count' | 'createdAt' | 'updatedAt'
 >;
 
 const list = (slug: string, values: ListValues): MediaListSummary => ({
@@ -18,21 +18,18 @@ const list = (slug: string, values: ListValues): MediaListSummary => ({
 const LISTS = [
   list('first', {
     likeCount: 1,
-    commentCount: 30,
     count: 2,
     createdAt: new Date('2021-01-01'),
     updatedAt: new Date('2024-01-01'),
   }),
   list('second', {
     likeCount: 20,
-    commentCount: 1,
     count: 300,
     createdAt: new Date('2020-01-01'),
     updatedAt: new Date('2025-01-01'),
   }),
   list('third', {
     likeCount: 300,
-    commentCount: 2,
     count: 1,
     createdAt: new Date('2022-01-01'),
     updatedAt: new Date('2023-01-01'),
@@ -51,7 +48,6 @@ describe('sortMediaLists', () => {
   it.each(
     [
       { sort: 'likes', slugs: ['third', 'second', 'first'] },
-      { sort: 'comments', slugs: ['first', 'third', 'second'] },
       { sort: 'items', slugs: ['second', 'first', 'third'] },
       { sort: 'added', slugs: ['third', 'first', 'second'] },
       { sort: 'updated', slugs: ['second', 'first', 'third'] },

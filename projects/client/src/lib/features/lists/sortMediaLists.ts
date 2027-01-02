@@ -12,8 +12,6 @@ function toSortValue(
       return null;
     case 'likes':
       return list.likeCount;
-    case 'comments':
-      return list.commentCount;
     case 'items':
       return list.count;
     case 'added':

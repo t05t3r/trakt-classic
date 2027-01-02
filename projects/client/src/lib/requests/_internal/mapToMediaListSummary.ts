@@ -3,20 +3,18 @@ import { z } from 'zod';
 import { ListPrivacySchema } from '../models/ListPrivacy.ts';
 import { ListTypeSchema } from '../models/ListType.ts';
 import type { MediaListSummary } from '../models/MediaListSummary.ts';
-import { SortDirectionSchema } from '../models/SortDirection.ts';
 import { mapToPoster } from './mapToPoster.ts';
 import { mapToUserProfile, ProfileFieldsSchema } from './mapToUserProfile.ts';
 import { parsedOr } from './parsedOr.ts';
+import { toSortDirection } from './toSortDirection.ts';
 
 // The fields a row reads, loose where its mapping takes any string.
 export const ListSummaryFieldsSchema = listResponseSchema.pick({
   name: true,
   description: true,
   display_numbers: true,
-  allow_comments: true,
   item_count: true,
   total_runtime: true,
-  comment_count: true,
   likes: true,
   ids: true,
   images: true,
@@ -44,15 +42,9 @@ export function mapToMediaListSummary(
     user: mapToUserProfile(listResponse.user),
     count: listResponse.item_count,
     likeCount: listResponse.likes,
-    commentCount: listResponse.comment_count,
-    allowComments: listResponse.allow_comments,
     createdAt: new Date(listResponse.created_at),
     updatedAt: new Date(listResponse.updated_at),
-    sortHow: parsedOr({
-      schema: SortDirectionSchema,
-      value: listResponse.sort_how,
-      fallback: 'asc',
-    }),
+    sortHow: toSortDirection(listResponse.sort_how),
     sortBy: listResponse.sort_by,
     posters: (listResponse.images?.posters ?? [])
       .map((poster) => mapToPoster({ poster: [poster] })),

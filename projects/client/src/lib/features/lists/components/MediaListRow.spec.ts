@@ -99,11 +99,10 @@ describe('component: MediaListRow', () => {
     expect(countStat('Items')).toHaveTextContent(/^1,190 Items$/);
   });
 
-  it('should show the likes, then the comments, after the items', () => {
+  it('should show the likes after the items', () => {
     const { container } = renderRow({ list: PERSONAL_MEDIA_LIST });
 
-    expect(countStatTexts(container))
-      .toEqual(['1 Item', '892 Likes', '2 Comments']);
+    expect(countStatTexts(container)).toEqual(['1 Item', '892 Likes']);
   });
 
   it('should show the likes stat at 0 likes', () => {
@@ -119,24 +118,24 @@ describe('component: MediaListRow', () => {
       .toEqual(['69 Items']);
   });
 
-  it('should show the items under the file glyph at the default size, then the likes and comments large', () => {
+  it('should show the items under the file glyph at the default size, then the likes large', () => {
     const { container } = renderRow({ list: PERSONAL_MEDIA_LIST });
 
     const stats = countStats(container);
 
-    expect(countStatLabels(container)).toEqual(['Item', 'Likes', 'Comments']);
+    expect(countStatLabels(container)).toEqual(['Item', 'Likes']);
     expect(glyphClasses(countStat('Item'))).toEqual([
       expect.stringContaining('tabler-icon-file'),
     ]);
     expect(stats.map((stat) => stat.getAttribute('data-size')))
-      .toEqual([null, 'lg', 'lg']);
+      .toEqual([null, 'lg']);
   });
 
   it("should show each stat's label on a wide screen alone, as the toolbars do", () => {
     const { container } = renderRow({ list: PERSONAL_MEDIA_LIST });
 
     expect(countStats(container).map((stat) => stat.getAttribute('data-label')))
-      .toEqual(['wide', 'wide', 'wide']);
+      .toEqual(['wide', 'wide']);
   });
 
   it("should credit a Built-in list to the signed-in user's settings", () => {

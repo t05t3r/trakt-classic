@@ -7,8 +7,6 @@ export const OfficialListsMappedMock: MediaListSummary[] = [
     'id': 2345,
     'key': 'list-2345',
     'likeCount': 4161,
-    'commentCount': 5,
-    'allowComments': true,
     'name': 'Official list',
     'slug': 'official-list',
     'count': 2,

@@ -80,18 +80,16 @@ export const sync = [
       });
     },
   ),
-  http.get(WATCHLIST_URL, (response) => {
-    const { searchParams } = new URL(response.request.url);
-    const extended = searchParams.get('extended');
-
-    if (extended === 'full,images') {
-      return HttpResponse.json(WatchlistPreviewResponseMock, {
-        headers: pageHeaders({
-          itemCount: WatchlistPreviewResponseMock.length,
-        }),
-      });
-    }
-
+  http.get(SYNC_WATCHLIST_URL, () => {
+    return HttpResponse.json(WatchlistPreviewResponseMock, {
+      headers: pageHeaders({
+        itemCount: WatchlistPreviewResponseMock.length,
+        sortBy: 'rank',
+        sortHow: 'asc',
+      }),
+    });
+  }),
+  http.get(WATCHLIST_URL, () => {
     return HttpResponse.json(WatchlistAllResponseMock, {
       headers: pageHeaders(),
     });

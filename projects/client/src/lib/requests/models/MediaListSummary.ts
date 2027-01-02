@@ -14,8 +14,6 @@ export const MediaListSummarySchema = z.object({
   user: UserProfileSchema,
   count: z.number(),
   likeCount: z.number(),
-  commentCount: z.number(),
-  allowComments: z.boolean(),
   posters: z.array(z.object({
     url: ImageUrlsSchema,
   })),

@@ -2,7 +2,11 @@
   import BuiltInListPage from '$lib/sections/lists/BuiltInListPage.svelte';
   import type { PageProps } from './$types';
 
-  const { params }: PageProps = $props();
+  const { params, data }: PageProps = $props();
 </script>
 
-<BuiltInListPage list="watchlist" slug={params.user} />
+<BuiltInListPage
+  list="watchlist"
+  slug={params.user}
+  defaultSort={data.defaultSort}
+/>

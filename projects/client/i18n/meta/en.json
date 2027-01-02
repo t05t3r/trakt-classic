@@ -1316,7 +1316,7 @@
     },
     "button_text_sort_list_order": {
       "default": "List order",
-      "description": "Row of a List page's sort menu, first and checked by default only when the List's own sort is a key the menu has no row for; picking it returns the items to the List's own sort and direction."
+      "description": "Row of a List page's sort menu, first and checked by default only when the List's own sort is a key the menu has no row for; picking it returns the items to the List's own sort and direction. The watchlist page's sort menu shows it the same way for the viewer's own order, and the help line under the dashboard's Watchlist title names such an order with it, as in 'Sorted by List order'."
     },
     "text_progress_last_watched": {
       "default": "Last watched",
@@ -2209,8 +2209,13 @@
       "description": "Help line under the dashboard's Upcoming Schedule title."
     },
     "text_dashboard_help_watchlist": {
-      "default": "Sorted by Rank",
-      "description": "Help line under the dashboard's Watchlist title; a down arrow follows it."
+      "default": "Sorted by {sort}",
+      "description": "Help line under the dashboard's Watchlist title, once its cards show: the order they come in, by its name in a list's sort menu, as in 'Sorted by Added Date'. An arrow follows it, up for ascending and down for descending.",
+      "variables": {
+        "sort": {
+          "type": "string"
+        }
+      }
     },
     "text_dashboard_help_recommendations": {
       "default": "From the Trakt community.",
@@ -2910,7 +2915,15 @@
     },
     "button_label_sort_direction": {
       "default": "Sort direction",
-      "description": "Tooltip and accessible name of the button beside the sort menu that flips the sort direction between ascending and descending."
+      "description": "Accessible name of the button beside the sort menu that flips the sort direction between ascending and descending. Its tooltip says the direction shown now."
+    },
+    "tooltip_text_sort_ascending": {
+      "default": "Ascending",
+      "description": "Tooltip of the button beside the sort menu while the items are shown in ascending order. A press reverses the order."
+    },
+    "tooltip_text_sort_descending": {
+      "default": "Descending",
+      "description": "Tooltip of the button beside the sort menu while the items are shown in descending order. A press reverses the order."
     },
     "tooltip_text_sort_one_direction": {
       "default": "This order has one direction.",
@@ -2930,11 +2943,11 @@
     },
     "text_comments_title_one": {
       "default": "Comment",
-      "description": "Label of a movie's, show's, season's or episode's comments sidebar link, on its detail page and on its comments page, when it has one comment, after the count, as in '1 Comment'. Also the label of a list's comments stat of one on a list row or a list's toolbar, read after the number: the stat's tooltip, and beside the number too on a list row from 768px up."
+      "description": "Label of a movie's, show's, season's or episode's comments sidebar link, on its detail page and on its comments page, when it has one comment, after the count, as in '1 Comment'."
     },
     "text_comments_title": {
       "default": "Comments",
-      "description": "Heading of a movie's, show's, season's or episode's comments block on its detail page, and, read by screen readers alone, of the section of its comments page and of a comment's own page; name of its comments page in the breadcrumb and the document title, and its sidebar link for any other comment count, or alone while the count loads, as in '233 Comments'. Also the label of any other count on a list's comments stat on a list row or a list's toolbar, read after the number: the stat's tooltip, and beside the number too on a list row from 768px up. Also the name and tooltip of the comment count on an episode's row in a season page's episodes block, alone while the count is not known."
+      "description": "Heading of a movie's, show's, season's or episode's comments block on its detail page, and, read by screen readers alone, of the section of its comments page and of a comment's own page; name of its comments page in the breadcrumb and the document title, and its sidebar link for any other comment count, or alone while the count loads, as in '233 Comments'. Also the name and tooltip of the comment count on an episode's row in a season page's episodes block, alone while the count is not known."
     },
     "text_comments_empty": {
       "default": "No comments yet.",
@@ -3352,7 +3365,7 @@
     },
     "label_sort_by": {
       "default": "Sort by",
-      "description": "Accessible name of the sort menu on a show page's seasons block, which lists Number, Rating and Air date, on a season page's episodes block, which lists Number, Air date, Rating and Votes, on a list toolbar, which lists Rank, Added Date, Title, Release Date, Runtime, Popularity, Rating, Votes and My Rating, or on a history or ratings toolbar, which lists Watched Date or Rated Date alone, or on the title lists page, which lists Popularity, Reactions, Comments, Items, Added Date and Updated Date."
+      "description": "Accessible name of the sort menu on a show page's seasons block, which lists Number, Rating and Air date, on a season page's episodes block, which lists Number, Air date, Rating and Votes, on a list toolbar, which lists Rank, Added Date, Title, Release Date, Runtime, Popularity, Rating, Votes and My Rating, or on a history or ratings toolbar, which lists Watched Date or Rated Date alone, or on the title lists page, which lists Popularity, Reactions, Items, Added Date and Updated Date."
     },
     "button_label_sort_by": {
       "default": "Sort:",
@@ -3651,10 +3664,6 @@
     "button_text_sort_reactions": {
       "default": "Reactions",
       "description": "Row of the title lists page's sort menu that orders the lists holding the movie, show, season or episode by how many likes they have."
-    },
-    "button_text_sort_comments": {
-      "default": "Comments",
-      "description": "Row of the title lists page's sort menu that orders the lists holding the movie, show, season or episode by how many comments they have."
     },
     "button_text_sort_items": {
       "default": "Items",

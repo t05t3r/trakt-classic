@@ -18,7 +18,7 @@ export type ListGridDescriptor = Readonly<{
   hasFavorite: boolean;
   // Whether the toolbar shows the watched share.
   hasWatchedShare: boolean;
-  // A List's likes and comments for the toolbar; a Built-in list has none.
+  // A List's likes for the toolbar; a Built-in list has none.
   socialCounts?: ListSocialStatsProps['counts'];
 }>;
 
