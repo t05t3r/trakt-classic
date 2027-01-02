@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { toToggleProps } from '#lib/components/buttons/toToggleProps.ts';
   import PendingSpinner from '#lib/components/feedback/PendingSpinner.svelte';
   import { hint } from '#lib/components/tooltip/hint.svelte.ts';
   import type { CountStatProps } from './CountStatProps.ts';
@@ -11,19 +12,12 @@
     size,
     underCount,
     variant,
-    labelShown = variant === 'row' ? 'always' : undefined,
     hint: ownHint,
     onToggle,
-    pressed = false,
-    busy = false,
-    isInert = false,
+    pressed,
+    busy,
+    isInert,
   }: CountStatProps = $props();
-
-  const handleToggle = () => {
-    if (isInert) return;
-
-    onToggle?.();
-  };
 
   const tooltip = $derived(ownHint ?? (variant === 'row' ? undefined : label));
   const toHint = () =>
@@ -54,27 +48,16 @@
 
 {#if onToggle}
   <button
-    type="button"
     class="trakt-count-stat"
-    aria-pressed={pressed}
-    aria-busy={busy}
-    aria-disabled={isInert}
-    onclick={handleToggle}
+    {...toToggleProps({ onToggle, pressed, busy, isInert })}
     data-size={size}
-    data-label={labelShown}
     data-variant={variant}
     {@attach hint(toHint)}
   >
     {@render content()}
   </button>
 {:else}
-  <span
-    class="trakt-count-stat"
-    data-size={size}
-    data-label={labelShown}
-    data-variant={variant}
-    {@attach hint(toHint)}
-  >
+  <span class="trakt-count-stat" data-size={size} data-variant={variant} {@attach hint(toHint)}>
     {@render content()}
   </span>
 {/if}
@@ -125,7 +108,7 @@
       }
     }
 
-    &:not([data-label]) .count-stat-label {
+    &:not([data-variant='row']) .count-stat-label {
       @include visually-hidden;
     }
 
@@ -140,12 +123,6 @@
         color: var(--color-text-muted);
         font-family: var(--font-family-body);
         font-weight: inherit;
-      }
-    }
-
-    @include for-tablet-sm-and-below {
-      &[data-label='wide'] .count-stat-label {
-        @include visually-hidden;
       }
     }
   }

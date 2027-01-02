@@ -105,6 +105,19 @@ describe('component: PosterGrid', () => {
     expect(grid).toHaveAttribute('data-phone-gaps', 'none');
   });
 
+  // The line between two rows is CSS keyed on this mark.
+  it('should mark a grid with a line between its rows', () => {
+    const { grid } = renderGrid({ hasRowLines: true });
+
+    expect(grid).toHaveAttribute('data-row-lines', 'true');
+  });
+
+  it('should mark no lines by default', () => {
+    const { grid } = renderGrid();
+
+    expect(grid).not.toHaveAttribute('data-row-lines');
+  });
+
   // Hiding them on tablets is CSS keyed on this class.
   it('should mark the cells past the tablet limit', () => {
     const { cells } = renderGrid({ tabletLimit: 4 });

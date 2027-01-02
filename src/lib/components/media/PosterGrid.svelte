@@ -8,6 +8,7 @@
     key,
     item,
     phoneDivider: phoneDividerProp,
+    hasRowLines,
     gaps = 'default',
     phoneGaps = 'default',
     tabletLimit,
@@ -38,6 +39,7 @@
   data-variant={variant}
   data-hero={hasHeroPair}
   data-phone-divider={phoneDivider}
+  data-row-lines={hasRowLines}
   data-gaps={gaps}
   data-phone-gaps={phoneGaps}
   style:--poster-grid-columns-desktop-xl={columns?.desktopXl}
@@ -128,6 +130,14 @@
 
     &[data-phone-divider='none'] {
       @include phone-poster-cells('.poster-grid-cell', $divider: false);
+    }
+
+    // On the cell, so a faded row does not fade its line.
+    &[data-row-lines='true'] .poster-grid-cell:not(:last-child)::after {
+      content: '';
+      display: block;
+      margin-block-start: var(--gap-l);
+      border-block-end: var(--border-thickness-xxs) solid var(--color-border);
     }
 
     @include for-tablet-sm {

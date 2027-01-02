@@ -4039,19 +4039,19 @@
     },
     "text_lists_items_one": {
       "default": "Item",
-      "description": "Label of an item count of one on a list row or a toolbar, read after the number. It is the stat's tooltip, and shows beside the number too on a list row from 768px up and on the history and ratings toolbars above 991px."
+      "description": "Label of an item count of one on a list row or a toolbar, read after the number. In a toolbar it shows as the stat's tooltip alone. On a list row it shows beside the number too, in lower case as in '1 item', where the row has room for it."
     },
     "text_lists_items": {
       "default": "Items",
-      "description": "Label of an item count on a list row or a toolbar, read after the number. It is the stat's tooltip, and shows beside the number too on a list row from 768px up and on the history and ratings toolbars above 991px."
+      "description": "Label of any other item count on a list row or a toolbar, read after the number. In a toolbar it shows as the stat's tooltip alone. On a list row it shows beside the number too, in lower case as in '5 items', where the row has room for it, and names the count alone while it loads or after it failed."
     },
     "text_lists_likes_one": {
       "default": "Like",
-      "description": "Label of a like count of one on a list's likes stat, on a list row or a list's toolbar, read after the number, so the like toggle's name reads as in '1 Like'. It shows beside the number too on a list row from 768px up."
+      "description": "Label of a like count of one on a list's likes stat, on a list row or a list's toolbar, read after the number, so the like toggle's name reads as in '1 Like'. On a list row it shows beside the number too, in lower case as in '1 like', where the row has room for it."
     },
     "text_lists_likes": {
       "default": "Likes",
-      "description": "Label of any other like count on a list's likes stat, on a list row or a list's toolbar, read after the number, so the like toggle's name reads as in '801 Likes'. It shows beside the number too on a list row from 768px up."
+      "description": "Label of any other like count on a list's likes stat, on a list row or a list's toolbar, read after the number, so the like toggle's name reads as in '801 Likes'. On a list row it shows beside the number too, in lower case as in '801 likes', where the row has room for it."
     },
     "tooltip_text_like_list": {
       "default": "Like list",

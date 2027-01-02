@@ -13,8 +13,8 @@ import { combineLatest, filter, map, type Observable, switchMap } from 'rxjs';
 export type ProgressListRow = Readonly<{
   name: string;
   user: ListOwnerProps['user'];
-  // Either is undefined until its read lands.
-  count?: number;
+  // Either is undefined until its read lands; the count is null once it failed.
+  count?: number | null;
   posters?: MediaListSummary['posters'];
 }>;
 

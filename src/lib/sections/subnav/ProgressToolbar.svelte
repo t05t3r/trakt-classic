@@ -72,7 +72,7 @@
           unit: 'episodes',
         })}
       />
-      <ItemCountStat itemCount={totals.shows} unit="shows" labelShown="wide" />
+      <ItemCountStat itemCount={totals.shows} unit="shows" />
     {/if}
   {/snippet}
   {#snippet options()}

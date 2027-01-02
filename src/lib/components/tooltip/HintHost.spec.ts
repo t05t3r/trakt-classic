@@ -292,6 +292,25 @@ describe('component: HintHost', () => {
       expect(poster()).toHaveAttribute('aria-describedby', 'own');
     });
 
+    it('should not describe an element by a tooltip that repeats its text', async () => {
+      const { hover } = setup({ poster: { content: 'Poster', isOwnText: true } });
+
+      await hover(poster());
+
+      expect(tooltip()).toHaveTextContent(/^Poster$/);
+      expect(poster()).not.toHaveAttribute('aria-describedby');
+    });
+
+    it('should describe the element once an open tooltip says more than its text', async () => {
+      const { hover, rerender } = setup({ poster: { content: 'Poster', isOwnText: true } });
+      await hover(poster());
+
+      await rerender({ poster: { content: 'The full poster' } });
+      await pass(0);
+
+      expect(poster()).toHaveAccessibleDescription('The full poster');
+    });
+
     it('should stay shut on a touch', async () => {
       setup();
 

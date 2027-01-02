@@ -603,18 +603,6 @@ $_episode-type-colors: (
   }
 }
 
-// The `CountStat`s of a list toolbar's stats, set on the box that lays them out.
-@mixin toolbar-stats {
-  --count-stat-font-size: var(--font-size-subnav-stat);
-
-  gap: var(--toolbar-stat-gap);
-
-  @include for-mobile {
-    --count-stat-glyph-size: var(--icon-size-toolbar-stat);
-    --count-stat-gap: var(--toolbar-stat-glyph-gap);
-  }
-}
-
 // A pending spinner at a control glyph's size and stroke.
 @mixin control-spinner {
   --pending-spinner-size: var(--icon-size-control);
@@ -776,7 +764,7 @@ $_episode-type-colors: (
   }
 }
 
-// The viewer's own reaction, whose look stays under the pointer.
+// The viewer's own reaction or like, whose fill and text stay under the pointer.
 @mixin own-reaction {
   &[aria-pressed='true'] {
     &,

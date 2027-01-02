@@ -34,6 +34,7 @@
     key: (episode: EpisodeEntry) => episode.key,
     columns: COLUMNS,
     phoneDivider: 'none',
+    hasRowLines: true,
   } as const;
 
   const { show, status, count }: EpisodesBlockProps = $props();

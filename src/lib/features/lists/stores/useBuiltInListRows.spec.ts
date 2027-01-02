@@ -9,6 +9,7 @@ import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSi
 import { WatchlistPreviewMappedMock } from '#mocks/data/sync/mapped/WatchlistPreviewMappedMock.ts';
 import { SYNC_WATCHLIST_URL } from '#mocks/data/sync/SYNC_WATCHLIST_URL.ts';
 import { WATCHLIST_URL } from '#mocks/data/sync/WATCHLIST_URL.ts';
+import { FAVORITED_SHOWS_URL } from '#mocks/data/users/FAVORITED_SHOWS_URL.ts';
 import { FAVORITES_PATH } from '#mocks/data/users/FAVORITES_PATH.ts';
 import { FAVORITES_READ_URL } from '#mocks/data/users/FAVORITES_READ_URL.ts';
 import { server } from '#mocks/server.ts';
@@ -53,11 +54,11 @@ describe('store: useBuiltInListRows', () => {
       });
     });
 
-    it('should leave the posters unknown when the watchlist fails', async () => {
+    it('should read no count, its posters unknown, when the watchlist fails', async () => {
       server.use(http.get(WATCHLIST_URL, notFound), http.get(SYNC_WATCHLIST_URL, notFound));
 
       expect(await readSettled(() => useBuiltInListRows().watchlist)).toEqual({
-        count: undefined,
+        count: null,
         posters: undefined,
       });
     });
@@ -89,6 +90,14 @@ describe('store: useBuiltInListRows', () => {
 
       // Heretic and Silo.
       expect(await countOf(favorites)).toBe(2);
+    });
+
+    it('should read no count when the favourites fail', async () => {
+      server.use(http.get(FAVORITED_SHOWS_URL, notFound));
+
+      expect(await readSettled(() => useBuiltInListRows().favorites)).toMatchObject({
+        count: null,
+      });
     });
 
     it("should fan the favourites' posters in rank order", async () => {

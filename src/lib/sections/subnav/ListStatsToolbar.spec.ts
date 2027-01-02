@@ -438,16 +438,6 @@ describe('section: ListStatsToolbar', () => {
         expect(countStat('Likes')).toHaveTextContent(/^4,161 Likes$/);
       });
 
-      it('should leave their word to the tooltip, as the other stats', async () => {
-        await renderToolbar({
-          reading: ONE_PAGE,
-          watched: SHARE,
-          socialCounts: LIST_SOCIAL_COUNTS,
-        });
-
-        expect(countStat('Likes')).not.toHaveAttribute('data-label');
-      });
-
       it('should like the List from its likes stat', async () => {
         const writes = recordWrites();
         await renderToolbar({

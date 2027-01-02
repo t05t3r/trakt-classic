@@ -32,9 +32,9 @@
       margin-block: var(--ni-20) var(--list-pagination-top-offset, var(--ni-0));
     }
 
-    // The caller may set the bottom block's gap above with `--list-pagination-bottom-offset`.
+    // From the last row's or card's end. The caller may set another with `--list-pagination-bottom-offset`.
     &[data-position='bottom'] {
-      margin-block: var(--list-pagination-bottom-offset, var(--ni-0)) var(--ni-20);
+      margin-block: var(--list-pagination-bottom-offset, var(--ni-20)) var(--ni-20);
     }
   }
 </style>

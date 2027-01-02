@@ -77,14 +77,18 @@
     }
 
     .toolbar-stats {
-      @include toolbar-stats;
+      --count-stat-font-size: var(--font-size-subnav-stat);
 
       position: relative;
       display: flex;
       align-items: center;
+      gap: var(--toolbar-stat-gap);
 
       // As tall with no stats as with a line of them.
       @include for-mobile {
+        --count-stat-glyph-size: var(--icon-size-toolbar-stat);
+        --count-stat-gap: var(--toolbar-stat-glyph-gap);
+
         box-sizing: border-box;
         min-block-size: var(--ni-36);
         padding-block: var(--ni-8);

@@ -225,12 +225,6 @@ describe('section: HistoryToolbar', () => {
       expect(queryCountStat('Items')).toBeNull();
       expect(countStat('Plays')).toHaveTextContent(/^1,234 Plays$/);
     });
-
-    it.each(['Items', 'Plays'])('should mark the %s word wide', async (label) => {
-      await renderToolbar({ itemCount: 729, totals: { plays: 730 } });
-
-      expect(countStat(label)).toHaveAttribute('data-label', 'wide');
-    });
   });
 
   describe('dividers toggle', () => {

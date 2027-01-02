@@ -7,7 +7,8 @@
   type ListPosterFanProps = {
     // Undefined until known.
     posters?: MediaListSummary['posters'];
-    count?: number;
+    // Null once its read failed.
+    count?: number | null;
   };
 
   const { posters, count }: ListPosterFanProps = $props();
@@ -15,7 +16,7 @@
   // The fan keys its posters by image, which a list may repeat and a show shares with its episodes.
   const fan = $derived(dedupe((poster) => poster.url.thumb, posters ?? []));
   // The stack waits on the posters, so it stripes no slot a poster will fill.
-  const stackCount = $derived(posters === undefined ? undefined : count);
+  const stackCount = $derived(posters === undefined ? undefined : (count ?? undefined));
 </script>
 
 <PosterStack items={fan} key={(poster) => poster.url.thumb} count={stackCount}>

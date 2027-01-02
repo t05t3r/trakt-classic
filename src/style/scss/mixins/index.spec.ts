@@ -738,18 +738,6 @@ describe('style: mixins', () => {
     );
   });
 
-  it("should set a list toolbar's stats: their type, their gap, and on phones the toolbar's glyph size and glyph gap", async () => {
-    expect(await compileRule('@include toolbar-stats;')).toBe(
-      [
-        'a{--count-stat-font-size: var(--font-size-subnav-stat);',
-        'gap:var(--toolbar-stat-gap)}',
-        '@media(max-width: 767px){a{',
-        '--count-stat-glyph-size: var(--icon-size-toolbar-stat);',
-        '--count-stat-gap: var(--toolbar-stat-glyph-gap)}}',
-      ].join(''),
-    );
-  });
-
   it("should fade the fill a mouse hover gives a reaction panel's row or emoji", async () => {
     expect(await compileRule('@include reaction-choice;')).toContain(CONTROL_FADE.join(''));
   });

@@ -24,12 +24,6 @@ describe('component: ItemCountStat', () => {
     expect(stat()).toHaveTextContent(/^0 Items$/);
   });
 
-  it('should leave the count blank while it is not known', () => {
-    render(ItemCountStat, { props: { itemCount: undefined } });
-
-    expect(stat()).toHaveTextContent(/^Items$/);
-  });
-
   it('should use the singular for one item', () => {
     render(ItemCountStat, { props: { itemCount: 1 } });
 
@@ -42,22 +36,10 @@ describe('component: ItemCountStat', () => {
     expect(countStat('shows')).toHaveTextContent(/^9 shows$/);
   });
 
-  it('should mark the label wide only when asked', () => {
-    render(ItemCountStat, { props: { itemCount: 2, labelShown: 'wide' } });
-
-    expect(stat()).toHaveAttribute('data-label', 'wide');
-  });
-
-  it('should leave the label unmarked by default', () => {
+  it('should draw the versions glyph by default', () => {
     render(ItemCountStat, { props: { itemCount: 2 } });
 
-    expect(stat()).not.toHaveAttribute('data-label');
-  });
-
-  it('should draw the file glyph by default', () => {
-    render(ItemCountStat, { props: { itemCount: 2 } });
-
-    expect(glyphClasses(stat())).toEqual([expect.stringContaining('tabler-icon-file')]);
+    expect(glyphClasses(stat())).toEqual([expect.stringContaining('tabler-icon-versions')]);
   });
 
   it('should draw the glyph it is given', () => {

@@ -1,5 +1,6 @@
 <script lang="ts">
   import OutlineBadge from '#lib/components/badges/OutlineBadge.svelte';
+  import { cutTextHint } from '#lib/components/tooltip/cutTextHint.ts';
   import { hint } from '#lib/components/tooltip/hint.svelte.ts';
   import * as m from '#lib/features/i18n/messages.ts';
   import { seasonLabel } from '#lib/utils/intl/seasonLabel.ts';
@@ -43,7 +44,9 @@
     {/if}
     <a class="season-link" {href}>{seasonLabel(progress.number)}</a>
     {#if progress.title}
-      <span class="season-title ellipsis">{progress.title}</span>
+      <span class="season-title ellipsis" {@attach cutTextHint()}>
+        {progress.title}
+      </span>
     {/if}
     {@render menu?.()}
     {#if isHidden}

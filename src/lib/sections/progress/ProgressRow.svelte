@@ -1,5 +1,6 @@
 <script lang="ts">
   import DroppedBadge from '#lib/components/badges/DroppedBadge.svelte';
+  import { cutTextHint } from '#lib/components/tooltip/cutTextHint.ts';
   import LazyImage from '#lib/features/image/components/LazyImage.svelte';
   import * as m from '#lib/features/i18n/messages.ts';
   import DropMenu from '#lib/features/media-actions/components/DropMenu.svelte';
@@ -62,7 +63,7 @@
         <div class="row-title">
           <div class="row-name">
             <h3 id={titleId} class="row-heading">
-              <a class="row-show-link ellipsis" href={showHref}>
+              <a class="row-show-link ellipsis" href={showHref} {@attach cutTextHint()}>
                 {row.show.title}
               </a>
             </h3>

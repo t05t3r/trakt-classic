@@ -1,23 +1,18 @@
 <script lang="ts">
-  import type { ResolvedPathname } from '$app/types';
   import { hint } from '#lib/components/tooltip/hint.svelte.ts';
   import * as m from '#lib/features/i18n/messages.ts';
-  import type { ProgressListFilter } from '#lib/features/lists/ProgressListFilter.ts';
   import ShareButton from '#lib/features/share/components/ShareButton.svelte';
   import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import IconLayoutList from '@tabler/icons-svelte/icons/layout-list';
+  import type { ListRowActionsProps } from './ListRowActionsProps.ts';
 
-  const {
-    href,
-    name,
-    progress,
-  }: {
-    href: ResolvedPathname;
-    name: string;
-    progress?: ProgressListFilter;
-  } = $props();
+  const { href, name, progress, count }: ListRowActionsProps = $props();
 
-  const progressHref = $derived(progress && UrlBuilder.progress({ list: progress }));
+  // A list not known to hold items has no progress to view.
+  const progressHref = $derived(
+    progress && count ? UrlBuilder.progress({ list: progress }) : undefined,
+  );
+  const isProgressAwaited = $derived(progress !== undefined && count === undefined);
 
   const progressHint = m.button_label_view_watched_progress();
 </script>
@@ -33,8 +28,8 @@
     >
       <IconLayoutList class="list-row-progress-glyph" aria-hidden="true" />
     </a>
-  {:else}
-    <!-- Holds the link's place, so Share keeps its column on every row. -->
+  {:else if isProgressAwaited}
+    <!-- Holds the link's place, so Share does not jump as the count lands. -->
     <span class="list-row-progress-slot" aria-hidden="true"></span>
   {/if}
 </div>

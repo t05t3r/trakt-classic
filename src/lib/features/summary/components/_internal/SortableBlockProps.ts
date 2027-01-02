@@ -14,6 +14,6 @@ export type SortableBlockProps<T, K extends string, C extends TargetCard['card']
   };
   // The eye judges an item by its card's target.
   toCard: (item: T) => C;
-  grid: Pick<PosterGridProps<T>, 'key' | 'columns' | 'phoneDivider'>;
+  grid: Pick<PosterGridProps<T>, 'key' | 'columns' | 'phoneDivider' | 'hasRowLines'>;
   item: Snippet<[T, C]>;
 };

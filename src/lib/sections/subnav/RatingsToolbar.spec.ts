@@ -96,11 +96,10 @@ describe('section: RatingsToolbar', () => {
       expect(queryCountStat('Items')).toBeNull();
     });
 
-    it('should show the item count, with its word wide', async () => {
+    it('should show the item count', async () => {
       await renderToolbar({ itemCount: 641 });
 
       expect(countStat('Items')).toHaveTextContent(/^641 Items$/);
-      expect(countStat('Items')).toHaveAttribute('data-label', 'wide');
     });
   });
 

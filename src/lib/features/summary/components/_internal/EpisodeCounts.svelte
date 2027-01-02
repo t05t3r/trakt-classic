@@ -8,7 +8,7 @@
   import { whenInViewport } from '#lib/utils/attachments/whenInViewport.ts';
   import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
   import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
-  import IconListDetails from '@tabler/icons-svelte/icons/list-details';
+  import IconAlignLeft from '@tabler/icons-svelte/icons/align-left';
   import IconMessageCircle from '@tabler/icons-svelte/icons/message-circle';
   import IconPlayerPlay from '@tabler/icons-svelte/icons/player-play';
   import IconUsers from '@tabler/icons-svelte/icons/users';
@@ -35,9 +35,7 @@
   const toFigure = (name: 'watchers' | 'plays' | 'lists') =>
     toKnownFigure(status, (data) => data[name]);
 
-  const commentsHref = $derived(
-    UrlBuilder.titleComments(UrlBuilder.episode(show.slug, episode.season, episode.number)),
-  );
+  const path = $derived(UrlBuilder.episode(show.slug, episode.season, episode.number));
 </script>
 
 <div class="trakt-episode-counts" {@attach whenInViewport(() => (isInView = true))}>
@@ -47,14 +45,19 @@
   <CountButton count={toFigure('plays')} unit="plays" label={m.text_history_plays()}>
     {#snippet glyph()}<IconPlayerPlay />{/snippet}
   </CountButton>
-  <CountButton count={toFigure('lists')} unit="lists" label={m.text_lists_unit()}>
-    {#snippet glyph()}<IconListDetails />{/snippet}
+  <CountButton
+    count={toFigure('lists')}
+    unit="lists"
+    label={m.text_lists_unit()}
+    href={UrlBuilder.titleLists(path)}
+  >
+    {#snippet glyph()}<IconAlignLeft />{/snippet}
   </CountButton>
   <CountButton
     count={episode.commentCount ?? null}
     unit="comments"
     label={m.text_comments_title()}
-    href={commentsHref}
+    href={UrlBuilder.titleComments(path)}
   >
     {#snippet glyph()}<IconMessageCircle />{/snippet}
   </CountButton>
@@ -65,12 +68,20 @@
 
   .trakt-episode-counts {
     display: flex;
+    // Four long figures can be wider than a phone.
+    flex-wrap: wrap;
     gap: var(--gap-xs);
 
-    // The band beside the card's strip, taller where the counts take two lines.
+    // The band beside the card's strip.
     @include for-tablet-sm-and-above {
-      flex-wrap: wrap;
       padding-block: var(--ni-3);
+    }
+
+    // Two and two whatever the figures, so the row above stays put as they land.
+    @include for-tablet-sm {
+      display: grid;
+      grid-template-columns: repeat(2, max-content);
+      justify-items: start;
     }
   }
 </style>

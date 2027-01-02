@@ -106,7 +106,6 @@ describe('style: modes', () => {
     ["what a season's row counts for its toggle and for its menu", 10, 'season-control-room'],
     ["the header's mark", 34, 'header-mark-size'],
     ["the least height of the text of a comment's form", 90, 'editor-text-min-height'],
-    ['the least width of a count button', 97, 'stat-min-width'],
   ])('should size %s %ipx at every width', async (_sized, px, token) => {
     const { root, media } = rootAndMedia(await compileModes());
 

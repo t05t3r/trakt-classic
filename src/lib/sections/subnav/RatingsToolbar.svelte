@@ -37,7 +37,7 @@
   {/snippet}
   {#snippet stats(count)}
     {#if count !== null}
-      <ItemCountStat itemCount={count} labelShown="wide" />
+      <ItemCountStat itemCount={count} />
     {/if}
   {/snippet}
   {#snippet options()}

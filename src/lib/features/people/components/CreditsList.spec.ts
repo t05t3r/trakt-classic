@@ -20,14 +20,13 @@ import { fakeLayouts } from '#test/beds/css/fakeLayouts.ts';
 import { buttonNames } from '#test/beds/dom/buttonNames.ts';
 import { pendingSpinnerOf } from '#test/beds/feedback/pendingSpinnerOf.ts';
 import { emulateFocusVisible } from '#test/beds/focus/emulateFocusVisible.ts';
-import { stubOverflow } from '#test/beds/layout/stubOverflow.ts';
+import { stubCutLine, stubOverflow } from '#test/beds/layout/stubOverflow.ts';
 import { fadeCells } from '#test/beds/media/fadeCells.ts';
 import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
 import { creditOf } from '#test/beds/people/creditOf.ts';
 import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
 import { stubScrollIntoView } from '#test/beds/scroll/stubScrollIntoView.ts';
-import { hoverTooltipLines } from '#test/beds/tooltip/hoverTooltipLines.ts';
-import { tooltipOf } from '#test/beds/tooltip/tooltipOf.ts';
+import { hoverOwnText } from '#test/beds/tooltip/hoverOwnText.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -248,7 +247,7 @@ describe('component: CreditsList', () => {
       const role = roleOf(container);
 
       expect(role).toHaveTextContent(/^Writer, Producer$/);
-      expect(await hoverTooltipLines(role)).toEqual(['Writer, Producer']);
+      expect(await hoverOwnText(role)).toBe('Writer, Producer');
     });
 
     it.each([
@@ -277,12 +276,41 @@ describe('component: CreditsList', () => {
       expect(document.querySelector('.trakt-tooltip')).toBeNull();
     });
 
+    it('should show its whole title in a tooltip on its hover where the line is cut', async () => {
+      stubCutLine();
+      renderRows([rowOf({ id: 1, title: 'The Martian' })]);
+
+      expect(await hoverOwnText(screen.getByRole('link'))).toBe('The Martian');
+    });
+
+    it('should open the tooltip of a cut title on its focus, and name its link once', async () => {
+      stubCutLine();
+      emulateFocusVisible();
+      renderRows([rowOf({ id: 1, title: 'The Martian' })]);
+      const title = screen.getByRole('link', { name: 'The Martian' });
+
+      await userEvent.tab();
+
+      expect(title).toHaveFocus();
+      await waitFor(() =>
+        expect(document.querySelector('.trakt-tooltip')).toHaveTextContent(/^The Martian$/),
+      );
+      expect(title).toHaveAccessibleDescription('');
+    });
+
+    it('should have no tooltip of a title that fits', () => {
+      stubCutLine({ clientWidth: 600 });
+      renderRows([rowOf({ id: 1, title: 'The Martian' })]);
+
+      expect(readHint(screen.getByRole('link'))).toBeUndefined();
+    });
+
     it('should close the tooltip as its role leaves', async () => {
       stubOverflow();
       const { container, rerender } = renderRows([rowOf({ id: 1, jobs: ['Writer'] })]);
       const role = roleOf(container);
-      await hoverTooltipLines(role);
-      const tooltip = tooltipOf(role);
+      await hoverOwnText(role);
+      const tooltip = document.querySelector('.trakt-tooltip');
 
       await rerender({
         status: { kind: 'ready', data: [rowOf({ id: 1 })] },
@@ -292,17 +320,11 @@ describe('component: CreditsList', () => {
       await waitFor(() => expect(tooltip).not.toBeInTheDocument());
     });
 
-    it('should have a tooltip only while the role is cut, as the row is resized', () => {
+    it('should have no tooltip of a role that fits', () => {
+      stubOverflow({ clientHeight: 600 });
       const { container } = renderRows([rowOf({ id: 1, jobs: ['Writer'] })]);
-      const role = roleOf(container);
 
-      stubOverflow({ clientHeight: 600 });
-      expect(readHint(role)).toBeUndefined();
-      stubOverflow({ clientHeight: 300 });
-      expect(readHint(role)?.content).toBe('Writer');
-      expect(readHint(role)?.isPassThrough).toBe(true);
-      stubOverflow({ clientHeight: 600 });
-      expect(readHint(role)).toBeUndefined();
+      expect(readHint(roleOf(container))).toBeUndefined();
     });
 
     it('should leave out the year, the role and the tags it has no value for', () => {

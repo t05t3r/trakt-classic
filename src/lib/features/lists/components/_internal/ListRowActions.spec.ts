@@ -13,6 +13,9 @@ import ListRowActions from './ListRowActions.svelte';
 
 const NAME = 'Silos';
 
+const SHARED = { href: OFFICIAL_LIST_PAGE_PATH, name: NAME };
+const LINKED = { ...SHARED, progress: PERSONAL_MEDIA_LIST_PROGRESS, count: 1 };
+
 const share = () => screen.getByRole('button', { name: 'Share "Silos"' });
 const progressLink = () => screen.getByRole('link', { name: 'View watched progress for "Silos"' });
 
@@ -23,7 +26,7 @@ describe('component: ListRowActions', () => {
   it("should copy the list's address on this site", async () => {
     const written = stubClipboard();
     renderComponent(ListRowActions, {
-      props: { href: OFFICIAL_LIST_PAGE_PATH, name: NAME },
+      props: { ...SHARED, count: 1 },
     });
 
     await userEvent.click(share());
@@ -35,11 +38,7 @@ describe('component: ListRowActions', () => {
 
   it("should link to the progress page narrowed to the list's shows", () => {
     const { container } = renderComponent(ListRowActions, {
-      props: {
-        href: OFFICIAL_LIST_PAGE_PATH,
-        name: NAME,
-        progress: PERSONAL_MEDIA_LIST_PROGRESS,
-      },
+      props: LINKED,
     });
 
     const url = progressLinkUrl(container);
@@ -50,45 +49,55 @@ describe('component: ListRowActions', () => {
 
   it('should show no progress link without a progress filter', () => {
     const { container } = renderComponent(ListRowActions, {
-      props: { href: OFFICIAL_LIST_PAGE_PATH, name: NAME },
+      props: { ...SHARED, count: 1 },
     });
 
     expect(progressLinkUrl(container)).toBeNull();
   });
 
-  it("should hold the progress link's place after Share, empty, hidden and unfocusable, while it shows no link", () => {
+  it("should hold the progress link's place after Share, empty, hidden and unfocusable, while the count is not known", () => {
     const { container } = renderComponent(ListRowActions, {
-      props: { href: OFFICIAL_LIST_PAGE_PATH, name: NAME },
+      props: { ...LINKED, count: undefined },
     });
 
     const slot = assertDefined(progressSlot(container));
     slot.focus();
 
+    expect(progressLinkUrl(container)).toBeNull();
     expect(follows(share(), slot)).toBe(true);
     expect(slot.childNodes).toHaveLength(0);
     expect(slot).toHaveAttribute('aria-hidden', 'true');
     expect(slot).not.toHaveFocus();
   });
 
-  it('should hold no empty place beside the progress link', () => {
-    const { container } = renderComponent(ListRowActions, {
-      props: {
-        href: OFFICIAL_LIST_PAGE_PATH,
-        name: NAME,
-        progress: PERSONAL_MEDIA_LIST_PROGRESS,
-      },
-    });
+  it.each([
+    { state: 'beside the link', props: LINKED },
+    { state: 'on an empty list', props: { ...LINKED, count: 0 } },
+    { state: 'once the count failed', props: { ...LINKED, count: null } },
+    { state: 'without a progress filter', props: { ...SHARED, count: 1 } },
+    {
+      state: 'without a progress filter, its count not known',
+      props: { ...SHARED, count: undefined },
+    },
+  ])('should hold no empty place $state, so Share or the link ends the row', ({ props }) => {
+    const { container } = renderComponent(ListRowActions, { props });
 
     expect(progressSlot(container)).toBeNull();
   });
 
+  it.each([
+    { state: 'an empty list', count: 0 },
+    { state: 'a list whose count failed', count: null },
+  ])('should show Share but no progress link on $state', ({ count }) => {
+    const { container } = renderComponent(ListRowActions, { props: { ...LINKED, count } });
+
+    expect(share()).toBeInTheDocument();
+    expect(progressLinkUrl(container)).toBeNull();
+  });
+
   it('should name both actions after the list', () => {
     renderComponent(ListRowActions, {
-      props: {
-        href: OFFICIAL_LIST_PAGE_PATH,
-        name: NAME,
-        progress: PERSONAL_MEDIA_LIST_PROGRESS,
-      },
+      props: LINKED,
     });
 
     expect(share()).toBeInTheDocument();
@@ -101,11 +110,7 @@ describe('component: ListRowActions', () => {
   ])('should hint %s', async (label, control) => {
     stubClientRects();
     renderComponent(ListRowActions, {
-      props: {
-        href: OFFICIAL_LIST_PAGE_PATH,
-        name: NAME,
-        progress: PERSONAL_MEDIA_LIST_PROGRESS,
-      },
+      props: LINKED,
     });
 
     await userEvent.hover(control());
@@ -115,11 +120,7 @@ describe('component: ListRowActions', () => {
 
   it('should hide its glyphs from assistive technology', () => {
     const { container } = renderComponent(ListRowActions, {
-      props: {
-        href: OFFICIAL_LIST_PAGE_PATH,
-        name: NAME,
-        progress: PERSONAL_MEDIA_LIST_PROGRESS,
-      },
+      props: LINKED,
     });
 
     expect(

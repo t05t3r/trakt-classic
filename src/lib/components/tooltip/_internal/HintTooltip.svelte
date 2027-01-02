@@ -19,6 +19,14 @@
 
   onMount(() => {
     isOpen = true;
+  });
+
+  // An open tooltip can come to say more than the element, as when a count lands.
+  const isOwnText = $derived(hint.isOwnText);
+
+  $effect(() => {
+    if (isOwnText) return;
+
     const described = toDescribed(element);
     described.setAttribute('aria-describedby', id);
 

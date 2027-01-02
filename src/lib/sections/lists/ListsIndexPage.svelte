@@ -136,13 +136,7 @@
       {/snippet}
       {#snippet stats(count)}
         {#if count !== null}
-          <ItemCountStat
-            itemCount={count}
-            unit="listsTitle"
-            icon={IconAlignLeft}
-            size="lg"
-            labelShown="wide"
-          />
+          <ItemCountStat itemCount={count} unit="listsTitle" icon={IconAlignLeft} size="lg" />
         {/if}
       {/snippet}
     </SubnavToolbar>

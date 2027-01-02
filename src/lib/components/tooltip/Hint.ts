@@ -12,4 +12,6 @@ export type Hint = Readonly<{
   keepOpenOnPress?: boolean;
   // For an element around a link, its first stop: the link's focus alone opens the tooltip, which describes it.
   opensOnFocusWithin?: boolean;
+  // For a tooltip that repeats the element's own text: it describes nothing, or the text would be read twice.
+  isOwnText?: boolean;
 }>;

@@ -273,13 +273,12 @@ describe('section: ProgressToolbar', () => {
       );
     });
 
-    it('should show the shows count, with its word wide', async () => {
+    it('should show the shows count', async () => {
       await renderToolbar({
         stats: { completed: 545, aired: 783, minutesLeft: 11104, shows: 55 },
       });
 
       expect(countStat('shows')).toHaveTextContent(/^55 shows$/);
-      expect(countStat('shows')).toHaveAttribute('data-label', 'wide');
     });
   });
 

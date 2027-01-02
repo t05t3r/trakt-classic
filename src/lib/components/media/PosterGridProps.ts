@@ -29,6 +29,8 @@ export type PosterGridProps<T> = {
   item: Snippet<[T, PosterGridArt]>;
   // The 1px divider between a phone row's two posters; 'gutter' keeps the cells' gutters there.
   phoneDivider?: 'default' | 'none' | 'gutter';
+  // A line under each cell but the last, as between the rows of a one-column grid.
+  hasRowLines?: boolean;
   // The 20px above each cell and below the grid; 'rows' keeps it only between rows.
   gaps?: 'default' | 'rows';
   // 'none' stacks the rows flush at phone width; the grid keeps 20px above them.

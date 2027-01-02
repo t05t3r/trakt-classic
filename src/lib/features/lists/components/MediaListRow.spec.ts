@@ -1,16 +1,17 @@
 import { captionTag } from '#test/beds/badges/captionTag.ts';
+import { countButtons } from '#test/beds/buttons/countButtons.ts';
+import { countFigures } from '#test/beds/buttons/countFigures.ts';
+import { spokenParts } from '#test/beds/buttons/spokenParts.ts';
 import { settledButton } from '#test/beds/buttons/settledButton.ts';
 import { renderComponent } from '#test/beds/component/renderComponent.ts';
 import { recordWrites } from '#test/beds/request/recordWrites.ts';
 import { queryCaptionTag } from '#test/beds/badges/queryCaptionTag.ts';
 import { glyphClasses } from '#test/beds/menus/glyphClasses.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import { hoverTooltipLines } from '#test/beds/tooltip/hoverTooltipLines.ts';
 import { posterStackSources } from '#test/beds/media/posterStackSources.ts';
 import { progressLinkList } from '#test/beds/lists/progressLinkList.ts';
 import { progressLinkUrl } from '#test/beds/lists/progressLinkUrl.ts';
-import { countStat } from '#test/beds/stats/countStat.ts';
-import { countStatLabels } from '#test/beds/stats/countStatLabels.ts';
-import { countStatTexts } from '#test/beds/stats/countStatTexts.ts';
-import { countStats } from '#test/beds/stats/countStats.ts';
 import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 import { OFFICIAL_MEDIA_LIST } from '#mocks/data/lists/OFFICIAL_MEDIA_LIST.ts';
@@ -36,6 +37,8 @@ const BUILT_IN_LIST: MediaListRowProps['list'] = {
   posters: [],
   user: ExtendedUserSettingsMappedMock,
 };
+
+const itemsBox = (container: HTMLElement) => assertDefined(countButtons(container).at(0));
 
 describe('component: MediaListRow', () => {
   it('should tag an official list Official List, on the accent', () => {
@@ -87,47 +90,78 @@ describe('component: MediaListRow', () => {
     expect(queryCaptionTag('VIP')).toBeNull();
   });
 
-  it('should show the item count, grouped, labelled Items', () => {
-    renderRow({ list: { ...PERSONAL_MEDIA_LIST, count: 1190 } });
+  it('should box the items, short, their full number in the tooltip', async () => {
+    stubClientRects();
+    const { container } = renderRow({ list: { ...PERSONAL_MEDIA_LIST, count: 1190 } });
 
-    expect(countStat('Items')).toHaveTextContent(/^1,190 Items$/);
+    expect(spokenParts(itemsBox(container))).toEqual(['1.2K', 'Items']);
+    expect(await hoverTooltipLines(itemsBox(container))).toEqual(['1,190 Items']);
   });
 
-  it('should show the likes after the items', () => {
+  it('should box the items, then the likes', () => {
     const { container } = renderRow({ list: PERSONAL_MEDIA_LIST });
 
-    expect(countStatTexts(container)).toEqual(['1 Item', '892 Likes']);
+    expect(countFigures(container)).toEqual(['1', '892']);
+    expect(spokenParts(itemsBox(container))).toEqual(['1', 'Item']);
+    expect(countButtons(container).at(1)).toBe(screen.getByRole('button', { name: '892 Likes' }));
   });
 
-  it('should show the likes stat at 0 likes', () => {
+  it('should show the likes box at 0 likes', () => {
     renderRow({ list: { ...PERSONAL_MEDIA_LIST, likeCount: 0 } });
 
-    expect(countStat('Likes')).toHaveTextContent(/^0 Likes$/);
+    expect(screen.getByRole('button', { name: '0 Likes' })).toBeInTheDocument();
   });
 
-  it('should show the items stat alone on a Built-in list', () => {
+  it('should box the items alone on a Built-in list', () => {
     const { container } = renderRow({ list: BUILT_IN_LIST });
 
-    expect(countStatTexts(container)).toEqual(['69 Items']);
+    expect(countFigures(container)).toEqual(['69']);
+    expect(spokenParts(itemsBox(container))).toEqual(['69', 'Items']);
   });
 
-  it('should show the items under the file glyph at the default size, then the likes large', () => {
-    const { container } = renderRow({ list: PERSONAL_MEDIA_LIST });
+  it.each([
+    { state: 'blank while it is not known', count: undefined, figure: '' },
+    { state: 'a dash once its read failed', count: null, figure: '–' },
+  ])("should show a Built-in list's count $state", ({ count, figure }) => {
+    const { container } = renderRow({ list: { ...BUILT_IN_LIST, count } });
 
-    const stats = countStats(container);
-
-    expect(countStatLabels(container)).toEqual(['Item', 'Likes']);
-    expect(glyphClasses(countStat('Item'))).toEqual([expect.stringContaining('tabler-icon-file')]);
-    expect(stats.map((stat) => stat.getAttribute('data-size'))).toEqual([null, 'lg']);
+    expect(countFigures(container)).toEqual([figure]);
+    expect(spokenParts(itemsBox(container))).toEqual(['Items']);
   });
 
-  it("should show each stat's label on a wide screen alone, as the toolbars do", () => {
+  it('should draw the versions glyph in the items box', () => {
     const { container } = renderRow({ list: PERSONAL_MEDIA_LIST });
 
-    expect(countStats(container).map((stat) => stat.getAttribute('data-label'))).toEqual([
-      'wide',
-      'wide',
+    expect(glyphClasses(itemsBox(container))).toEqual([
+      expect.stringContaining('tabler-icon-versions'),
     ]);
+  });
+
+  it('should show the word of both boxes beside its figure', () => {
+    const { container } = renderRow({ list: PERSONAL_MEDIA_LIST });
+
+    expect(countButtons(container).map((box) => box.classList.contains('has-word'))).toEqual([
+      true,
+      true,
+    ]);
+  });
+
+  it('should link the items to the list, named with their word', () => {
+    const { container } = renderRow({
+      list: PERSONAL_MEDIA_LIST,
+      href: UrlBuilder.users('harry_du_bois').lists('silos'),
+    });
+
+    expect(screen.getByRole('link', { name: '1 Item' })).toBe(itemsBox(container));
+    expect(itemsBox(container)).toHaveAttribute('href', '/users/harry_du_bois/lists/silos');
+  });
+
+  it('should show the items as a plain count on a list with no link', () => {
+    const { container } = renderRow({ list: PERSONAL_MEDIA_LIST });
+
+    expect(countButtons(container)).toHaveLength(2);
+    expect(itemsBox(container)).not.toHaveAttribute('href');
+    expect(screen.queryByRole('link', { name: '1 Item' })).toBeNull();
   });
 
   it("should credit a Built-in list to the signed-in user's settings", () => {
@@ -193,7 +227,7 @@ describe('component: MediaListRow', () => {
     expect(screen.queryByText('No items yet')).toBeNull();
   });
 
-  it('should like the list from its likes stat', async () => {
+  it('should like the list from its likes box', async () => {
     const writes = recordWrites();
     renderRow({ list: PERSONAL_MEDIA_LIST });
 
@@ -238,18 +272,7 @@ describe('component: MediaListRow', () => {
       expect(progressLinkUrl(container)).toBeNull();
     });
 
-    it('should offer Share but no progress link on an empty list', () => {
-      const { container } = renderRow({
-        list: { ...PERSONAL_MEDIA_LIST, count: 0, posters: [] },
-        href: HREF,
-        progress: PERSONAL_MEDIA_LIST_PROGRESS,
-      });
-
-      expect(screen.getByRole('button', { name: 'Share "Silos"' })).toBeInTheDocument();
-      expect(progressLinkUrl(container)).toBeNull();
-    });
-
-    it('should hold the progress link back while the count is not known', () => {
+    it("should hold the progress link's place while its count is not known", () => {
       const { container } = renderRow({
         list: { ...BUILT_IN_LIST, count: undefined },
         href: UrlBuilder.lists.watchlist('harry_du_bois'),
@@ -258,6 +281,7 @@ describe('component: MediaListRow', () => {
 
       expect(screen.getByRole('button', { name: 'Share "Watchlist"' })).toBeInTheDocument();
       expect(progressLinkUrl(container)).toBeNull();
+      expect(container.querySelector('.list-row-progress-slot')).not.toBeNull();
     });
   });
 });

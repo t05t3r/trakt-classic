@@ -12,6 +12,7 @@ import { WatchedShowsSiloResponseMock } from '#mocks/data/users/response/Watched
 import { WATCHED_SHOWS_URL } from '#mocks/data/users/WATCHED_SHOWS_URL.ts';
 import type { EpisodeEntry } from '#lib/requests/models/EpisodeEntry.ts';
 import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { spokenParts } from '#test/beds/buttons/spokenParts.ts';
 import { renderComponent } from '#test/beds/component/renderComponent.ts';
 import { listRowNames } from '#test/beds/lists/listRowNames.ts';
 import { openMenuByClick } from '#test/beds/menus/openMenuByClick.ts';
@@ -173,6 +174,14 @@ describe('component: EpisodesBlock', () => {
     expect(grid).toHaveAttribute('data-phone-divider', 'none');
   });
 
+  // The line is CSS keyed on this mark.
+  it('should draw a line between two rows', async () => {
+    openAt(SEASON_PATH);
+    const { container } = await renderBlock();
+
+    expect(posterGrid(container)).toHaveAttribute('data-row-lines', 'true');
+  });
+
   // The gaps are CSS keyed on this mark.
   it('should keep the rows apart on phones, as from 768px up', async () => {
     openAt(SEASON_PATH);
@@ -299,7 +308,7 @@ describe('component: EpisodesBlock', () => {
 
     const namedHrefs = screen
       .getAllByRole('link', { name: /comments?$/ })
-      .map((link) => [link.getAttribute('aria-label'), link.getAttribute('href')]);
+      .map((link) => [spokenParts(link).join(' '), link.getAttribute('href')]);
 
     expect(namedHrefs).toHaveLength(10);
     expect(namedHrefs.slice(0, 2)).toEqual([

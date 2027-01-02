@@ -44,7 +44,7 @@
       </div>
     {/if}
     <div class="list-row-stats">
-      {@render stats()}
+      <div class="list-row-figures">{@render stats()}</div>
       {#if actions}
         <div class="list-row-actions">{@render actions()}</div>
       {/if}
@@ -59,7 +59,12 @@
     display: flex;
     gap: var(--gap-l);
     padding-block: var(--gap-l);
-    border-block-end: var(--border-thickness-xxs) solid var(--color-border-subtle);
+    border-block-end: var(--border-thickness-xxs) solid var(--color-border);
+
+    // A rule directly after the row stands for its line, whose room stays.
+    &:has(+ :global(hr)) {
+      border-block-end-color: transparent;
+    }
 
     // Places the rank, which sits outside the collage's clip.
     .list-row-posters {
@@ -136,16 +141,25 @@
     }
 
     .list-row-stats {
-      @include toolbar-stats;
-
+      // The figures show their words by its width.
+      container-type: inline-size;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
+      gap: var(--gap-xs);
+      // The actions stay on the first line of figures that take two.
+      align-items: flex-start;
       margin-block-start: auto;
     }
 
+    .list-row-figures {
+      display: flex;
+      flex: 1;
+      flex-wrap: wrap;
+      gap: var(--gap-xs);
+      min-width: var(--ni-0);
+    }
+
     .list-row-actions {
-      margin-inline-start: auto;
+      flex: none;
     }
 
     // Phones stack the collage above the info.

@@ -1,7 +1,6 @@
 import { readHint } from '#lib/components/tooltip/hint.svelte.ts';
+import { describeToggle } from '#test/beds/buttons/describeToggle.ts';
 import { renderComponent } from '#test/beds/component/renderComponent.ts';
-import { pendingSpinnerOf } from '#test/beds/feedback/pendingSpinnerOf.ts';
-import { glyphClasses } from '#test/beds/menus/glyphClasses.ts';
 import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
 import { countStat } from '#test/beds/stats/countStat.ts';
 import { hoverTooltipLines } from '#test/beds/tooltip/hoverTooltipLines.ts';
@@ -115,26 +114,12 @@ describe('component: CountStat', () => {
     expect(container.querySelector('.count-stat-under-count')).toBeNull();
   });
 
-  it.each(['wide', 'always'] as const)(
-    'should mark the label shown %s when asked',
-    (labelShown) => {
-      const { container } = render(CountStat, {
-        props: { icon: IconFile, value: '250', label: 'Items', labelShown },
-      });
-
-      expect(container.querySelector('.trakt-count-stat')).toHaveAttribute(
-        'data-label',
-        labelShown,
-      );
-    },
-  );
-
-  it('should leave the label unmarked by default', () => {
+  it('should leave its variant unmarked by default', () => {
     const { container } = render(CountStat, {
       props: { icon: IconFile, value: '250', label: 'Items' },
     });
 
-    expect(container.querySelector('.trakt-count-stat')).not.toHaveAttribute('data-label');
+    expect(container.querySelector('.trakt-count-stat')).not.toHaveAttribute('data-variant');
   });
 
   it('should hide the glyph from assistive technology', () => {
@@ -176,46 +161,18 @@ describe('component: CountStat', () => {
       hint: 'Like list',
     };
 
-    it('should be a button named by its value and label, not pressed by default', () => {
+    describeToggle({
+      name: 'its state',
+      toggleName: '801 Likes',
+      glyphClass: 'tabler-icon-file',
+      renderToggle: (state) => render(CountStat, { props: { ...TOGGLE, ...state } }),
+    });
+
+    it('should be a button named by its value and label', () => {
       render(CountStat, { props: { ...TOGGLE, onToggle: vi.fn() } });
 
       const toggle = screen.getByRole('button', { name: '801 Likes' });
-      expect(toggle).toHaveAttribute('type', 'button');
-      expect(toggle).toHaveAttribute('aria-pressed', 'false');
-      expect(toggle).toHaveAttribute('aria-busy', 'false');
-      expect(toggle).toHaveAttribute('aria-disabled', 'false');
       expect(toggle).not.toHaveAttribute('aria-label');
-    });
-
-    it('should read as pressed when pressed', () => {
-      render(CountStat, {
-        props: { ...TOGGLE, pressed: true, onToggle: vi.fn() },
-      });
-
-      expect(screen.getByRole('button', { name: '801 Likes' })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      );
-    });
-
-    it('should call its toggle on a press', async () => {
-      const onToggle = vi.fn();
-      render(CountStat, { props: { ...TOGGLE, onToggle } });
-
-      await userEvent.click(screen.getByRole('button', { name: '801 Likes' }));
-
-      expect(onToggle).toHaveBeenCalledTimes(1);
-    });
-
-    it('should ignore a press and read as disabled while inert', async () => {
-      const onToggle = vi.fn();
-      render(CountStat, { props: { ...TOGGLE, isInert: true, onToggle } });
-      const toggle = screen.getByRole('button', { name: '801 Likes' });
-
-      await userEvent.click(toggle);
-
-      expect(toggle).toHaveAttribute('aria-disabled', 'true');
-      expect(onToggle).not.toHaveBeenCalled();
     });
 
     it('should take a tab stop', async () => {
@@ -234,29 +191,10 @@ describe('component: CountStat', () => {
         'Like list',
       ]);
     });
-
-    it('should read as busy, a spinner in place of its glyph, while busy', () => {
-      render(CountStat, {
-        props: { ...TOGGLE, busy: true, onToggle: vi.fn() },
-      });
-
-      const toggle = screen.getByRole('button', { name: '801 Likes' });
-      expect(toggle).toHaveAttribute('aria-busy', 'true');
-      expect(pendingSpinnerOf(toggle)).not.toBeNull();
-      expect(toggle.querySelectorAll('svg')).toHaveLength(1);
-    });
-
-    it('should draw its glyph and no spinner while not busy', () => {
-      render(CountStat, { props: { ...TOGGLE, onToggle: vi.fn() } });
-
-      const toggle = screen.getByRole('button', { name: '801 Likes' });
-      expect(pendingSpinnerOf(toggle)).toBeNull();
-      expect(glyphClasses(toggle)).toEqual([expect.stringContaining('tabler-icon-file')]);
-    });
   });
 
   describe('the row variant', () => {
-    it('should mark the stat, its label shown at every width', () => {
+    it('should mark the stat', () => {
       const { container } = render(CountStat, {
         props: {
           icon: IconFile,
@@ -268,22 +206,7 @@ describe('component: CountStat', () => {
 
       const stat = container.querySelector('.trakt-count-stat');
       expect(stat).toHaveAttribute('data-variant', 'row');
-      expect(stat).toHaveAttribute('data-label', 'always');
       expect(container).toHaveTextContent(/^8 plays$/);
-    });
-
-    it('should mark its label shown on a wide screen alone when asked', () => {
-      const { container } = render(CountStat, {
-        props: {
-          icon: IconFile,
-          value: '8',
-          label: 'plays',
-          variant: 'row',
-          labelShown: 'wide',
-        },
-      });
-
-      expect(container.querySelector('.trakt-count-stat')).toHaveAttribute('data-label', 'wide');
     });
 
     it('should show its hint in the tooltip, in place of the label', async () => {

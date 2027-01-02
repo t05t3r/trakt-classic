@@ -1,3 +1,4 @@
+import { readHint } from '#lib/components/tooltip/hint.svelte.ts';
 import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
 import { UNPLAYED_SILO_SEASON } from '#mocks/data/media-actions/UNPLAYED_SILO_SEASON.ts';
 import { SILO_SEASON_ACTIONS_TARGET } from '#mocks/data/media-actions/SILO_SEASON_ACTIONS_TARGET.ts';
@@ -8,10 +9,12 @@ import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { buttonSnippet } from '#test/beds/buttons/buttonSnippet.ts';
 import { expectExpanderIcon } from '#test/beds/buttons/expectExpanderIcon.ts';
 import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { stubCutLine } from '#test/beds/layout/stubOverflow.ts';
 import { glyphClasses } from '#test/beds/menus/glyphClasses.ts';
 import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
 import { countStat } from '#test/beds/stats/countStat.ts';
 import { queryCountStat } from '#test/beds/stats/queryCountStat.ts';
+import { hoverOwnText } from '#test/beds/tooltip/hoverOwnText.ts';
 import { waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -104,6 +107,20 @@ describe('component: SeasonRow', () => {
 
     const link = within(row).getByRole('link', { name: 'Season 1' });
     expect(link.nextElementSibling).toHaveTextContent(/^Series 1$/);
+  });
+
+  it("should show the season's whole title in a tooltip where the line is cut", async () => {
+    stubCutLine();
+    const row = await renderRow({ progress: { ...SEASON_ONE, title: 'Series 1' } });
+
+    expect(await hoverOwnText(within(row).getByText('Series 1'))).toBe('Series 1');
+  });
+
+  it("should have no tooltip of a season's title that fits", async () => {
+    stubCutLine({ clientWidth: 600 });
+    const row = await renderRow({ progress: { ...SEASON_ONE, title: 'Series 1' } });
+
+    expect(readHint(within(row).getByText('Series 1'))).toBeUndefined();
   });
 
   it('should draw the menu it is given after its label', async () => {

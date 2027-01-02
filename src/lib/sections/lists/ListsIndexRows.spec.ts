@@ -8,6 +8,9 @@ import { PERSONAL_MEDIA_LIST } from '#mocks/data/lists/PERSONAL_MEDIA_LIST.ts';
 import { SECOND_PERSONAL_MEDIA_LIST } from '#mocks/data/lists/SECOND_PERSONAL_MEDIA_LIST.ts';
 import { ExtendedUserSettingsMappedMock } from '#mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
 import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { countButtons } from '#test/beds/buttons/countButtons.ts';
+import { countFigures } from '#test/beds/buttons/countFigures.ts';
+import { spokenParts } from '#test/beds/buttons/spokenParts.ts';
 import { ariaLabelsOf } from '#test/beds/dom/ariaLabelsOf.ts';
 import { follows } from '#test/beds/dom/follows.ts';
 import { pendingSpinnerOf } from '#test/beds/feedback/pendingSpinnerOf.ts';
@@ -60,7 +63,7 @@ async function renderRows({
   await userLoaded;
 }
 
-const countIn = (row: HTMLElement) => row.querySelector('.trakt-count-stat');
+const countIn = (row: HTMLElement) => spokenParts(assertDefined(countButtons(row).at(0)));
 
 const rule = () => assertDefined(document.querySelector('hr'));
 
@@ -108,11 +111,11 @@ describe('section: ListsIndexRows', () => {
   it("should show each Built-in row's count and fan", async () => {
     await renderRows();
 
-    expect(countIn(listRowNamed('Watchlist'))).toHaveTextContent(/^69 Items$/);
+    expect(countIn(listRowNamed('Watchlist'))).toEqual(['69', 'Items']);
     expect(posterStackSources(listRowNamed('Watchlist'))).toEqual(
       WATCHLIST_POSTERS.map(({ url }) => url.thumb),
     );
-    expect(countIn(listRowNamed('Favorites'))).toHaveTextContent(/^1 Item$/);
+    expect(countIn(listRowNamed('Favorites'))).toEqual(['1', 'Item']);
     expect(posterStackSources(listRowNamed('Favorites'))).toEqual(
       FAVORITES_POSTERS.map(({ url }) => url.thumb),
     );
@@ -121,8 +124,14 @@ describe('section: ListsIndexRows', () => {
   it("should leave a Built-in row's count blank and its fan empty while not known", async () => {
     await renderRows({ watchlist: {} });
 
-    expect(countIn(listRowNamed('Watchlist'))).toHaveTextContent(/^Items$/);
+    expect(countFigures(listRowNamed('Watchlist'))).toEqual(['']);
     expect(posterStackSources(listRowNamed('Watchlist'))).toEqual([]);
+  });
+
+  it("should show a dash for a Built-in row's count once it failed", async () => {
+    await renderRows({ watchlist: { count: null } });
+
+    expect(countFigures(listRowNamed('Watchlist'))).toEqual(['–']);
   });
 
   it("should tag no row Me, the viewer's own included", async () => {
@@ -131,11 +140,12 @@ describe('section: ListsIndexRows', () => {
     expect(screen.queryByText('Me')).toBeNull();
   });
 
-  it('should draw a rule between the Built-in rows and the personal lists', async () => {
+  it('should draw one rule between the Built-in rows and the personal lists', async () => {
     await renderRows();
 
-    expect(follows(listRowNamed('Favorites'), rule())).toBe(true);
-    expect(listRowNamed('Favorites')).not.toContainElement(rule());
+    expect(document.querySelectorAll('hr')).toHaveLength(1);
+    // Directly after the row, whose own line gives way to it.
+    expect(listRowNamed('Favorites').nextElementSibling).toBe(rule());
     expect(follows(rule(), listRowNamed('Watch next'))).toBe(true);
   });
 
@@ -149,7 +159,7 @@ describe('section: ListsIndexRows', () => {
       '/users/harry_du_bois/lists/watch-next',
     );
     expect(row.querySelector('.owner-avatar-link')).toHaveAttribute('href', '/dashboard');
-    expect(countIn(row)).toHaveTextContent(/^3 Items$/);
+    expect(countIn(row)).toEqual(['3', 'Items']);
   });
 
   it('should show the empty text under the Built-in rows when the user has no personal lists', async () => {

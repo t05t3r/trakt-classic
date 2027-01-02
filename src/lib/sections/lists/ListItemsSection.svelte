@@ -83,6 +83,12 @@
 
     .list-items-body {
       @include no-focus-ring;
+
+      // A poster card keeps a gap under its titles, which would add to the one above the page numbers.
+      // Only a card in the last day counts, since a closed one ends in its heading.
+      &:has(:global(.trakt-poster-card:not(.day-cards:not(:last-child) *))) {
+        --list-pagination-bottom-offset: var(--ni-neg-5);
+      }
     }
 
     .list-items-state {

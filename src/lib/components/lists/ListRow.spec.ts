@@ -142,6 +142,15 @@ describe('component: ListRow', () => {
     expect(stat.closest('.list-row-stats')).toContainElement(action);
   });
 
+  it('should keep the actions out of the box in which the stats wrap', () => {
+    const { container } = renderRow({ actions: buttonSnippet('Share') });
+
+    const figures = assertDefined(container.querySelector('.list-row-figures'));
+
+    expect(figures).toContainElement(container.querySelector('.stat'));
+    expect(figures).not.toContainElement(screen.getByRole('button', { name: 'Share' }));
+  });
+
   describe('with a rank', () => {
     const RANK = 4;
 

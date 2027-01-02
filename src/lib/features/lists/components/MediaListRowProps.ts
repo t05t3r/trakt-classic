@@ -12,13 +12,13 @@ export type MediaListRowProps = {
   list: Pick<MediaListSummary, 'name' | 'description' | 'type'> &
     Partial<Pick<MediaListSummary, 'privacy'>> &
     (SocialCounts | { [Key in keyof SocialCounts]?: never }) & {
-      // Blank while it is undefined.
-      count?: number;
+      // Blank while it is undefined; null once its read failed, which draws a dash.
+      count?: number | null;
       // Undefined until known.
       posters?: MediaListSummary['posters'];
       user: ListOwnerProps['user'];
     };
-  // Links the name and the fan, and offers Share.
+  // Links the name, the fan and the item count, and offers Share.
   href?: ResolvedPathname;
   // Offered once the list is known to hold items.
   progress?: ProgressListFilter;

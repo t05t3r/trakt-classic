@@ -1,3 +1,4 @@
+import { readHint } from '#lib/components/tooltip/hint.svelte.ts';
 import type { ProgressListEntry } from '#lib/features/progress/ProgressReading.ts';
 import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { SILO_PROGRESS_URL } from '#mocks/data/shows/SILO_PROGRESS_URL.ts';
@@ -11,6 +12,7 @@ import { renderComponent } from '#test/beds/component/renderComponent.ts';
 import { fixNow } from '#test/beds/date/fixNow.ts';
 import { controlledBy } from '#test/beds/dom/controlledBy.ts';
 import { follows } from '#test/beds/dom/follows.ts';
+import { stubCutLine } from '#test/beds/layout/stubOverflow.ts';
 import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
 import { openSeasons } from '#test/beds/progress/openSeasons.ts';
 import { serveSiloProgress } from '#test/beds/progress/serveSiloProgress.ts';
@@ -18,6 +20,7 @@ import { servePaged } from '#test/beds/request/servePaged.ts';
 import { DROPPED_URL } from '#mocks/data/users/DROPPED_URL.ts';
 import { HIDE_PROGRESS_URL } from '#mocks/data/users/HIDE_PROGRESS_URL.ts';
 import { HiddenSeasonsResponseMock } from '#mocks/data/users/response/HiddenSeasonsResponseMock.ts';
+import { hoverOwnText } from '#test/beds/tooltip/hoverOwnText.ts';
 import { hoverTooltipLines } from '#test/beds/tooltip/hoverTooltipLines.ts';
 import { tooltipOf } from '#test/beds/tooltip/tooltipOf.ts';
 import { barRuns } from '#test/beds/progress/barRuns.ts';
@@ -56,6 +59,10 @@ function rowCard(row: HTMLElement) {
 // The mocks drop Devs, and a dropped show's status is never Watching or Caught Up.
 const serveNoDropped = () => servePaged({ url: DROPPED_URL, body: [] });
 
+// The row's card may name the show too.
+const titleLink = (row: HTMLElement) =>
+  within(assertDefined(row.querySelector<HTMLElement>('.row-title'))).getByRole('link');
+
 describe('component: ProgressRow', () => {
   it("should link the show's poster and title to the show", async () => {
     const row = await renderRow();
@@ -71,6 +78,21 @@ describe('component: ProgressRow', () => {
       'href',
       '/shows/devs',
     );
+  });
+
+  it("should show the show's whole title in a tooltip where the line is cut", async () => {
+    stubClientRects();
+    stubCutLine();
+    const row = await renderRow();
+
+    expect(await hoverOwnText(titleLink(row))).toBe('Devs');
+  });
+
+  it("should have no tooltip of a show's title that fits", async () => {
+    stubCutLine({ clientWidth: 600 });
+    const row = await renderRow();
+
+    expect(readHint(titleLink(row))).toBeUndefined();
   });
 
   it.each([

@@ -3,7 +3,7 @@
   import DroppedBadge from '#lib/components/badges/DroppedBadge.svelte';
   import OutlineBadge from '#lib/components/badges/OutlineBadge.svelte';
   import { toDroppedText } from '#lib/components/badges/toDroppedText.ts';
-  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import { cutTextHint } from '#lib/components/tooltip/cutTextHint.ts';
   import * as m from '#lib/features/i18n/messages.ts';
   import LazyImage from '#lib/features/image/components/LazyImage.svelte';
   import QuickActions from '#lib/features/media-actions/components/QuickActions.svelte';
@@ -27,11 +27,6 @@
   const droppedAt = $derived(toKnownDate(credit.droppedAt));
   const runtime = $derived(sortBy === 'runtime' ? nonNegativeFinite(media.runtime) : 0);
   const votes = $derived(sortBy === 'votes' ? media.votes : 0);
-
-  let roleLine: HTMLElement | Nil = $state();
-
-  // Read as the tooltip is about to open, so it follows a resize.
-  const isRoleCut = () => roleLine != null && roleLine.scrollHeight > roleLine.clientHeight;
 </script>
 
 {#snippet rating(hasPlay: boolean | undefined)}
@@ -57,7 +52,9 @@
   </div>
   <div class="credit-text">
     <p class="credit-line">
-      <a class="credit-title ellipsis" href={card.href}>{media.title}</a>
+      <a class="credit-title ellipsis" href={card.href} {@attach cutTextHint()}>
+        {media.title}
+      </a>
       {#if media.year}
         <span class="credit-year">{media.year}</span>
       {/if}
@@ -67,11 +64,7 @@
       {/if}
     </p>
     {#if role}
-      <p
-        class="credit-role"
-        bind:this={roleLine}
-        {@attach hint(() => (isRoleCut() ? { content: role, isPassThrough: true } : undefined))}
-      >
+      <p class="credit-role" {@attach cutTextHint({ isClamped: true })}>
         {role}
       </p>
     {/if}

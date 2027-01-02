@@ -1,8 +1,9 @@
 <script lang="ts">
   import CaptionTag from '#lib/components/badges/CaptionTag.svelte';
+  import CountButton from '#lib/components/buttons/CountButton.svelte';
   import ListRow from '#lib/components/lists/ListRow.svelte';
-  import ItemCountStat from '#lib/components/stats/ItemCountStat.svelte';
   import * as m from '#lib/features/i18n/messages.ts';
+  import IconVersions from '@tabler/icons-svelte/icons/versions';
   import ListRowActions from './_internal/ListRowActions.svelte';
   import ListOwner from './ListOwner.svelte';
   import ListPosterFan from './ListPosterFan.svelte';
@@ -10,9 +11,6 @@
   import type { MediaListRowProps } from './MediaListRowProps.ts';
 
   const { list, href, progress, avatarHref, tags: ownerTags, rank }: MediaListRowProps = $props();
-
-  // An empty list, or a Built-in whose count is not known, has no progress to view.
-  const progressShown = $derived((list.count ?? 0) > 0 ? progress : undefined);
 </script>
 
 {#snippet owner()}
@@ -30,15 +28,17 @@
 {/snippet}
 
 {#snippet stats()}
-  <ItemCountStat itemCount={list.count} labelShown="wide" />
+  <CountButton count={list.count} unit="items" label={m.text_lists_items()} {href} hasWord>
+    {#snippet glyph()}<IconVersions />{/snippet}
+  </CountButton>
   {#if list.likeCount !== undefined}
-    <ListSocialStats counts={list} labelShown="wide" />
+    <ListSocialStats counts={list} variant="row" />
   {/if}
 {/snippet}
 
 {#snippet actions()}
   {#if href}
-    <ListRowActions {href} name={list.name} progress={progressShown} />
+    <ListRowActions {href} name={list.name} {progress} count={list.count} />
   {/if}
 {/snippet}
 

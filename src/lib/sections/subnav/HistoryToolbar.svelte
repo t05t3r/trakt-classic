@@ -47,7 +47,7 @@
   {/snippet}
   {#snippet stats({ items, plays })}
     {#if items !== null}
-      <ItemCountStat itemCount={items} labelShown="wide" />
+      <ItemCountStat itemCount={items} />
     {/if}
     {#if plays !== null}
       <CountStat
@@ -55,7 +55,6 @@
         size="lg"
         value={toGroupedNumber(plays)}
         label={countText.word({ count: plays, unit: 'playsTitle' })}
-        labelShown="wide"
       />
     {/if}
   {/snippet}

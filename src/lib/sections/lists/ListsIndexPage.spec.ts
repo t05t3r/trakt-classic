@@ -141,12 +141,11 @@ describe('section: ListsIndexPage', () => {
       ]);
     });
 
-    it('should show the larger glyph and the word beside the count', async () => {
+    it('should show the larger glyph', async () => {
       await renderPage();
 
       await waitFor(() => expect(countStat('List')).toHaveTextContent(/^1 List$/));
       expect(countStat('List')).toHaveAttribute('data-size', 'lg');
-      expect(countStat('List')).toHaveAttribute('data-label', 'wide');
     });
 
     it('should count no lists as 0', async () => {

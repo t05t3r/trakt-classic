@@ -14,10 +14,3 @@
     <ListPagination {pages} position="bottom" />
   {/if}
 </div>
-
-<style lang="scss">
-  .trakt-paged-column {
-    // The last row or card ends at its own edge, so the bottom pagination parts from it.
-    --list-pagination-bottom-offset: var(--ni-20);
-  }
-</style>
