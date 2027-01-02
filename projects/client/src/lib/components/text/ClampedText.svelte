@@ -2,15 +2,15 @@
   import * as m from '$lib/features/i18n/messages.ts';
   import { observeResize } from '$lib/utils/actions/observeResize.ts';
   import { scrollIntoViewAfterTick } from '$lib/utils/scroll/scrollIntoViewAfterTick.ts';
-  import { onMount, type Snippet, tick } from 'svelte';
+  import { type Snippet, tick } from 'svelte';
 
   const {
     fit = 'height',
     children,
   }: {
     // `container` fills the space its parent, a definite-height flex column,
-    // leaves, from 768px up; phones keep the height cap.
-    fit?: 'height' | 'container';
+    // leaves, from 768px up; phones keep the height cap. `whole` has no cap.
+    fit?: 'height' | 'container' | 'whole';
     children: Snippet;
   } = $props();
 
@@ -19,12 +19,13 @@
   let isOverflowing = $state(false);
   let isExpanded = $state(false);
 
-  const isTruncated = $derived(isOverflowing && !isExpanded);
+  const isClamped = $derived(fit !== 'whole' && !isExpanded);
+  const isTruncated = $derived(isOverflowing && isClamped);
 
-  // An expanded box has no cap to overflow, so its last clamped reading holds for Read less.
+  // An expanded box has no cap to overflow, so its last clamped reading keeps Read less until the clamp is back.
   const measureOverflow = (node: HTMLElement) => {
     if (isExpanded) return;
-    isOverflowing = node.scrollHeight > node.clientHeight;
+    isOverflowing = isClamped && node.scrollHeight > node.clientHeight;
   };
 
   // A clamped box keeps its size as its text reflows, so the text's own resize re-measures it.
@@ -33,15 +34,21 @@
     measureOverflow(content);
   };
 
-  // The first resize report comes after a Back restored the scroll, too late for Read more's line.
+  // As it mounts and as its fit changes: a resize report comes after a Back restored the scroll, too late for Read more's line.
   // A microtask later, so a list of cards is measured in one layout, not one per card it cuts.
-  onMount(() => queueMicrotask(measureContent));
+  $effect(() => {
+    void fit;
+    queueMicrotask(measureContent);
+  });
 
   // The page keeps its scroll as a long text collapses, which can leave the text far above the viewport.
   const toggle = async () => {
     isExpanded = !isExpanded;
     if (isExpanded) return;
 
+    // The box may keep its size as the clamp returns, and then no resize reports that the text now fits.
+    await tick();
+    measureContent();
     await scrollIntoViewAfterTick(root);
   };
 
@@ -65,7 +72,7 @@
   <div
     bind:this={content}
     class="clamped-content"
-    class:is-clamped={!isExpanded}
+    class:is-clamped={isClamped}
     class:is-contained={fit === 'container' && !isExpanded}
     use:observeResize={measureOverflow}
     onscroll={openScrolled}

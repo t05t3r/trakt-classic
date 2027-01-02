@@ -19,12 +19,12 @@ import { draftComment } from '$test/beds/comments/draftComment.ts';
 import { mediaComment } from '$test/beds/comments/mediaComment.ts';
 import { sendComment } from '$test/beds/comments/sendComment.ts';
 import { useRemoveById } from '$test/beds/comments/useRemoveById.ts';
+import { wholeCards } from '$test/beds/comments/wholeCards.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { expectOneSection } from '$test/beds/dom/expectOneSection.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
-import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
 import { holdCompleteSiloProgress } from '$test/beds/progress/holdCompleteSiloProgress.ts';
 import { nextFrame } from '$test/beds/promise/nextFrame.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
@@ -172,7 +172,6 @@ describe('section: CommentPage', () => {
   });
 
   it('should show the comment on top whole over its replies, open on arrival, marking none', async () => {
-    stubOverflow();
     renderPage();
 
     await waitFor(() =>
@@ -181,8 +180,7 @@ describe('section: CommentPage', () => {
 
     expect(await toggle()).toHaveAttribute('aria-expanded', 'true');
     expect(marks()).toEqual([null, null, null]);
-    expect(screen.getAllByRole('button', { name: 'Read more' }))
-      .toHaveLength(2);
+    expect(wholeCards()).toEqual([true, false, false]);
   });
 
   it('should show a reaction to the comment on top, which its load read, once the write lands', async () => {

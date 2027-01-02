@@ -9,6 +9,7 @@ import { COMMENT_FACTS } from '$mocks/data/comments/COMMENT_FACTS.ts';
 import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
 import { renderBelowCommentForms } from '$test/beds/comments/renderBelowCommentForms.ts';
 import { sendComment } from '$test/beds/comments/sendComment.ts';
+import { wholeCards } from '$test/beds/comments/wholeCards.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { VIEWER_ID } from '$mocks/data/users/VIEWER_ID.ts';
 import { COMMENT_URL } from '$mocks/data/comments/COMMENT_URL.ts';
@@ -126,6 +127,20 @@ function readMore() {
 
 function spoilerContent(container: HTMLElement) {
   return container.querySelector('.comment-body .spoiler-content');
+}
+
+function gifContent(container: HTMLElement) {
+  return container.querySelector('.comment-gif-reveal .spoiler-content');
+}
+
+// The one Reveal Spoilers of a comment that hides its GIF beside a passage.
+function gifReveal(container: HTMLElement) {
+  return within(
+    assertDefined(
+      container.querySelector<HTMLElement>('.comment-gif-reveal'),
+      'The comment hides no GIF of its own.',
+    ),
+  ).getByRole('button', { name: 'Reveal Spoilers' });
 }
 
 function inlineSpoilerState(container: HTMLElement) {
@@ -504,22 +519,22 @@ describe('CommentCard', () => {
       expect(readMore()).toBeInTheDocument();
     });
 
-    it('should show a whole comment uncut, with neither Read more nor Read less', () => {
-      stubOverflow();
-      renderCard({
-        comment: mediaComment({ id: 1, variant: 'long' }),
-        isWhole: true,
-      });
+    it.each(['block', 'reply'] as const)(
+      'should lift the cut of a %s only while it is whole',
+      async (placement) => {
+        const { rerender } = renderCard({ placement });
 
-      expect(screen.getByText(/^Paragraph 1 /).closest('.is-clamped'))
-        .toBeNull();
-      expect(buttonNames()).toEqual([
-        'React',
-        'Reply',
-        'Report',
-        'Share',
-      ]);
-    });
+        expect(wholeCards()).toEqual([false]);
+
+        await rerender({ isWhole: true });
+
+        expect(wholeCards()).toEqual([true]);
+
+        await rerender({ isWhole: false });
+
+        expect(wholeCards()).toEqual([false]);
+      },
+    );
 
     it('should blur a spoiler behind the Reveal Spoilers button', () => {
       const { container } = renderCard({
@@ -604,21 +619,6 @@ describe('CommentCard', () => {
       describe('beside an inline spoiler', () => {
         const WITH_TAG = 'Before [spoiler]he dies[/spoiler] after';
 
-        function gifContent(container: HTMLElement) {
-          return container.querySelector(
-            '.comment-gif-reveal .spoiler-content',
-          );
-        }
-
-        function gifRevealButton(container: HTMLElement) {
-          return assertDefined(
-            container.querySelector<HTMLElement>(
-              '.comment-gif-reveal .reveal-button',
-            ),
-            'The GIF has no reveal button.',
-          );
-        }
-
         it('should conceal the GIF of a comment not flagged', () => {
           const { container } = renderCard({
             comment: commentWithGif({ comment: WITH_TAG }),
@@ -632,14 +632,35 @@ describe('CommentCard', () => {
           );
         });
 
-        it('should reveal the GIF and leave the words concealed', async () => {
+        it('should offer Reveal Spoilers on the GIF, collapsed, and Show spoiler on the words', () => {
           const { container } = renderCard({
             comment: commentWithGif({ comment: WITH_TAG }),
           });
 
-          await userEvent.click(gifRevealButton(container));
+          expect(gifReveal(container)).toHaveAttribute(
+            'aria-expanded',
+            'false',
+          );
+          expect(buttonNames()).toEqual([
+            'Show spoiler',
+            'Reveal Spoilers',
+            'React',
+            'Reply',
+            'Report',
+            'Share',
+          ]);
+        });
+
+        it('should reveal the GIF alone and focus it, the words left concealed', async () => {
+          const { container } = renderCard({
+            comment: commentWithGif({ comment: WITH_TAG }),
+          });
+
+          await userEvent.click(gifReveal(container));
 
           expect(gifContent(container)).not.toHaveClass('is-blurred');
+          expect(gifContent(container)).toHaveFocus();
+          expect(revealSpoilers()).not.toBeInTheDocument();
           expect(inlineSpoilerState(container)).toBe('concealed');
         });
 
@@ -971,7 +992,7 @@ describe('CommentCard', () => {
 
         await rerender({ facts: COMMENT_FACTS });
 
-        expect(revealSpoilers()).not.toBeInTheDocument();
+        expect(revealSpoilers()).toBe(gifReveal(container));
         expect(inlineSpoilerState(container)).toBe('concealed');
         expect(container.querySelectorAll('.is-blurred')).toHaveLength(2);
       });
@@ -1106,11 +1127,8 @@ describe('CommentCard', () => {
         const comment = byViewer(TAGGED);
         const { container } = renderCard({ comment });
         const { release } = await sendEdit(comment);
-        for (
-          const button of screen.getAllByRole('button', {
-            name: 'Show spoiler',
-          })
-        ) await userEvent.click(button);
+        await userEvent.click(assertDefined(passageButton()));
+        await userEvent.click(gifReveal(container));
         expect(container.querySelectorAll('.is-blurred')).toHaveLength(0);
 
         release();

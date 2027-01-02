@@ -898,11 +898,11 @@
     },
     "button_label_show_spoiler": {
       "default": "Show spoiler",
-      "description": "Accessible name of the button over a blurred spoiler inside an open comment or a list's description, a passage of its text or the GIF beside one, that reveals it."
+      "description": "Accessible name of the button over a blurred spoiler passage in the text of an open comment or a list's description, that reveals it."
     },
     "button_text_reveal_spoilers": {
       "default": "Reveal Spoilers",
-      "description": "Text of the button over the middle of a comment whose whole body is blurred as a spoiler, that reveals it, its GIF included."
+      "description": "Text of the button over the middle of a comment whose whole body is blurred as a spoiler, its GIF included, or of a GIF blurred beside a spoiler passage, that reveals what it covers."
     },
     "button_text_apply": {
       "default": "Apply",

@@ -146,15 +146,12 @@
     />
   </header>
 
-  {#snippet text()}
-    <MarkdownBody markdown={comment.comment} isRevealed={isOpenInside} />
-  {/snippet}
-
   {#snippet body()}
-    {#if hasText && isWhole}
-      {@render text()}
-    {:else if hasText}
-      <ClampedText>{@render text()}</ClampedText>
+    {#if hasText}
+      <!-- One text, whole or not, so what the viewer opened in it stays as the address moves. -->
+      <ClampedText fit={isWhole ? 'whole' : 'height'}>
+        <MarkdownBody markdown={comment.comment} isRevealed={isOpenInside} />
+      </ClampedText>
     {/if}
     {#if comment.gif && hasSpoilerTag(comment.comment)}
       <!-- A tag may leave the comment unflagged, and the GIF may show what it hides. -->
@@ -178,7 +175,7 @@
       {#key version}
         {#if isConcealed}
           <SpoilerReveal
-            display="whole"
+            display="block"
             revealed={isShown}
             onreveal={() => (wasShown = true)}
           >

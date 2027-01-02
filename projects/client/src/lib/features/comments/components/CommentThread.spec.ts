@@ -17,6 +17,7 @@ import { useRemoveById } from '$test/beds/comments/useRemoveById.ts';
 import { renderBelowCommentForms } from '$test/beds/comments/renderBelowCommentForms.ts';
 import { sendComment } from '$test/beds/comments/sendComment.ts';
 import { waitForCardFocus } from '$test/beds/comments/waitForCardFocus.ts';
+import { wholeCards } from '$test/beds/comments/wholeCards.ts';
 import { stubClipboard } from '$test/beds/environment/stubClipboard.ts';
 import { buttonNames } from '$test/beds/dom/buttonNames.ts';
 import { observeMutations } from '$test/beds/dom/observeMutations.ts';
@@ -179,19 +180,59 @@ describe('component: CommentThread', () => {
     );
   });
 
-  it("should show the comment on top whole on a comment's own page and still cut its replies", async () => {
-    stubOverflow();
+  it.each([
+    {
+      name: 'the comment on top alone at its own address',
+      currentId: REPLIED_COMMENT_ID,
+      whole: [true, false, false],
+    },
+    {
+      name: 'the reply the address points at and the comment on top',
+      currentId: 3,
+      whole: [true, false, true],
+    },
+  ])('should show whole $name', async ({ currentId, whole }) => {
     recordSearches(REPLIED_COMMENT_REPLIES_URL, REPLIES);
-    const { container } = renderThread(4, { currentId: REPLIED_COMMENT_ID });
+    renderThread(4, { currentId });
 
     await screen.findByText('Comment 2');
 
-    expect(
-      [...container.querySelectorAll<HTMLElement>('.trakt-comment-card')].map(
-        (card) =>
-          within(card).queryAllByRole('button', { name: 'Read more' }).length,
-      ),
-    ).toEqual([0, 1, 1]);
+    expect(wholeCards()).toEqual(whole);
+  });
+
+  it('should keep what the viewer opened in a reply as the address comes to it and leaves it', async () => {
+    stubOverflow();
+    recordSearches(REPLIED_COMMENT_REPLIES_URL, [
+      commentResponse({ id: 2 }),
+      {
+        ...commentResponse({ id: 3 }),
+        comment: 'Comment 3 [spoiler]he dies[/spoiler]',
+      },
+    ]);
+    const { rerender, comment } = renderThread(4, { currentId: 2 });
+    await screen.findByText('Comment 2');
+    const card = commentCard(3);
+    const reply = within(card);
+    await userEvent.click(reply.getByRole('button', { name: 'Show spoiler' }));
+    await userEvent.click(reply.getByRole('button', { name: 'Read more' }));
+
+    const expectOpened = () => {
+      expect(commentCard(3)).toBe(card);
+      expect(reply.getByText('he dies').closest('[inert]')).toBeNull();
+      expect(reply.queryByRole('button', { name: 'Show spoiler' })).toBeNull();
+      expect(reply.getByRole('button', { name: 'Read less' }))
+        .toHaveAttribute('aria-expanded', 'true');
+    };
+
+    await rerender({ comment, facts: COMMENT_FACTS, currentId: 3 });
+
+    expect(wholeCards()).toEqual([true, false, true]);
+    expectOpened();
+
+    await rerender({ comment, facts: COMMENT_FACTS, currentId: 2 });
+
+    expect(wholeCards()).toEqual([true, true, false]);
+    expectOpened();
   });
 
   it.each([

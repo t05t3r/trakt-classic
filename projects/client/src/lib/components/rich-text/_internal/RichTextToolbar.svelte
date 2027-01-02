@@ -87,6 +87,7 @@
     padding-inline: var(--ni-10);
 
     .toolbar-divider {
+      flex: none;
       width: var(--ni-1);
       height: var(--ni-18);
       margin-inline: var(--ni-5);
@@ -97,6 +98,9 @@
       @include button-reset;
       @include icon-control;
 
+      // Narrower only where the row lacks room, as in a reply's edit on a phone.
+      flex-shrink: 1;
+      min-width: var(--ni-24);
       color: var(--color-text-help);
 
       :global(.toolbar-glyph) {

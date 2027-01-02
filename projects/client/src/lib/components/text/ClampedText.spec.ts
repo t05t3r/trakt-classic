@@ -149,21 +149,27 @@ describe('ClampedText', () => {
     expect(readLess()).toHaveFocus();
   });
 
-  it('should keep the button and its focus on Read less once the expanded text fits', async () => {
-    stubScrollIntoView();
-    const { resize } = controlResize();
-    stubOverflow();
-    render(ClampedText, { props: { children } });
+  it.each(['height', 'container'] as const)(
+    'should keep Read less and its focus once the open text fits its %s, then offer no button and no shade',
+    async (fit) => {
+      const { resize } = controlResize();
+      stubScrollIntoView();
+      stubOverflow();
+      render(ClampedText, { props: { children, fit } });
+      await userEvent.click(readMore() ?? document.body);
+      stubOverflow({ clientHeight: 600 });
+      resize(textBox() ?? document.body);
+      await tick();
 
-    await userEvent.click(readMore() ?? document.body);
-    stubOverflow({ clientHeight: 600 });
-    resize(textBox() ?? document.body);
-    await tick();
-    await userEvent.click(readLess() ?? document.body);
+      expect(readLess()).toHaveFocus();
 
-    expect(readMore()).toHaveAttribute('aria-expanded', 'false');
-    expect(readMore()).toHaveFocus();
-  });
+      await userEvent.click(readLess() ?? document.body);
+
+      expect(textBox()).toHaveClass('is-clamped');
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+      expect(shade()).not.toBeInTheDocument();
+    },
+  );
 
   it('should bring the text and its button back into view on Read less, not on Read more', async () => {
     const clampedAtScroll: Array<boolean | undefined> = [];
@@ -293,6 +299,94 @@ describe('ClampedText', () => {
       });
     },
   );
+
+  describe('whole', () => {
+    const whole = { children, fit: 'whole' } as const;
+    const clamped = { children, fit: 'height' } as const;
+
+    const expectUncut = () => {
+      expect(textBox()).not.toHaveClass('is-clamped');
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+      expect(shade()).not.toBeInTheDocument();
+    };
+
+    it('should neither clamp the text nor offer Read more', async () => {
+      stubOverflow();
+      render(ClampedText, { props: whole });
+      await tick();
+
+      expectUncut();
+    });
+
+    // SvelteKit restores the scroll two ticks after it updated the page, and `rerender` awaits the first.
+    it('should offer Read more and the shade within two ticks of leaving it, before any resize is reported', async () => {
+      holdResizeReports();
+      stubOverflow();
+      const { rerender } = render(ClampedText, { props: whole });
+      await tick();
+      const box = textBox();
+      const before = readMore();
+
+      await rerender(clamped);
+      await tick();
+
+      expect(before).toBeNull();
+      expect(textBox()).toBe(box);
+      expect(textBox()).toHaveClass('is-clamped');
+      expect(readMore()).toBeInTheDocument();
+      expect(shade()).toBeInTheDocument();
+    });
+
+    it('should drop Read more and the shade within two ticks of turning so, before any resize is reported', async () => {
+      holdResizeReports();
+      stubOverflow();
+      const { rerender } = render(ClampedText, { props: clamped });
+      await tick();
+      const box = textBox();
+      const before = readMore();
+
+      await rerender(whole);
+      await tick();
+
+      expect(before).not.toBeNull();
+      expect(textBox()).toBe(box);
+      expectUncut();
+    });
+
+    it('should keep an opened text open with its Read less, as it turns so and back', async () => {
+      stubOverflow();
+      const { rerender } = render(ClampedText, { props: clamped });
+      await userEvent.click(readMore() ?? document.body);
+
+      const expectOpened = () => {
+        expect(textBox()).not.toHaveClass('is-clamped');
+        expect(readLess()).toHaveAttribute('aria-expanded', 'true');
+        expect(shade()).not.toBeInTheDocument();
+      };
+
+      await rerender(whole);
+      await tick();
+
+      expectOpened();
+
+      await rerender(clamped);
+      await tick();
+
+      expectOpened();
+    });
+
+    it('should offer no button and no shade after Read less on a text opened before it turned so', async () => {
+      stubScrollIntoView();
+      stubOverflow();
+      const { rerender } = render(ClampedText, { props: clamped });
+      await userEvent.click(readMore() ?? document.body);
+      await rerender(whole);
+
+      await userEvent.click(readLess() ?? document.body);
+
+      expectUncut();
+    });
+  });
 
   describe('fit to its container', () => {
     it('should fit the height cap by default', () => {

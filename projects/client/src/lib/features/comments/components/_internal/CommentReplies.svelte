@@ -30,13 +30,15 @@
     <ul class="comment-replies-list" role="list">
       {#each replies as reply (reply.key)}
         {@const isOp = reply.user.id === comment.user.id}
+        {@const isCurrent = reply.id === currentId}
         <li class="comment-reply" class:is-op={isOp}>
           <CommentCard
             comment={reply}
             placement="reply"
             {facts}
             {isOp}
-            isCurrent={reply.id === currentId}
+            isWhole={isCurrent}
+            {isCurrent}
             {remove}
           />
         </li>

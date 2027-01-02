@@ -56,7 +56,7 @@
     tabindex="-1"
   >
     {@render children()}
-  </svelte:element>{#if !isRevealed && display === 'whole'}
+  </svelte:element>{#if !isRevealed && display === 'block'}
     <div class="reveal-spoilers">
       <BorderedButton
         label={m.button_text_reveal_spoilers()}
@@ -113,7 +113,7 @@
       border-radius: inherit;
     }
 
-    /* Over the middle of the text, and past its edges when it is lower than the button. */
+    /* Over the middle of the content, and past its edges when it is smaller than the button. */
     .reveal-spoilers {
       position: absolute;
       inset: 0;

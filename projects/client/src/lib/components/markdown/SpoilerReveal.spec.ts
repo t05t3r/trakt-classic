@@ -12,9 +12,8 @@ const children = createRawSnippet(() => ({
 }));
 
 const DISPLAYS = [
-  { display: 'block', tag: 'DIV', name: 'Show spoiler' },
+  { display: 'block', tag: 'DIV', name: 'Reveal Spoilers' },
   { display: 'inline', tag: 'SPAN', name: 'Show spoiler' },
-  { display: 'whole', tag: 'DIV', name: 'Reveal Spoilers' },
 ] as const;
 
 function content() {
@@ -23,6 +22,10 @@ function content() {
 
 function showSpoiler() {
   return screen.queryByRole('button', { name: 'Show spoiler' });
+}
+
+function revealSpoilers() {
+  return screen.queryByRole('button', { name: 'Reveal Spoilers' });
 }
 
 describe('SpoilerReveal', () => {
@@ -37,7 +40,7 @@ describe('SpoilerReveal', () => {
   );
 
   it.each(DISPLAYS)(
-    'should size the button to the box of $display content',
+    'should tell its style that it holds $display content',
     ({ display }) => {
       render(SpoilerReveal, { props: { children, display } });
 
@@ -66,7 +69,7 @@ describe('SpoilerReveal', () => {
 
     expect(content()).not.toHaveAttribute('inert');
     expect(content()).not.toHaveClass('is-blurred');
-    expect(showSpoiler()).not.toBeInTheDocument();
+    expect(revealSpoilers()).not.toBeInTheDocument();
     expect(elsewhere).toHaveFocus();
   });
 
@@ -80,7 +83,7 @@ describe('SpoilerReveal', () => {
     await rerender({ children, display: 'block', revealed: true });
 
     expect(content()).not.toHaveClass('is-blurred');
-    expect(showSpoiler()).not.toBeInTheDocument();
+    expect(revealSpoilers()).not.toBeInTheDocument();
     expect(elsewhere).toHaveFocus();
   });
 
@@ -93,7 +96,7 @@ describe('SpoilerReveal', () => {
 
     expect(content()).not.toHaveAttribute('inert');
     expect(content()).not.toHaveClass('is-blurred');
-    expect(showSpoiler()).not.toBeInTheDocument();
+    expect(revealSpoilers()).not.toBeInTheDocument();
   });
 
   describe.each(DISPLAYS)('for $display content', ({ display, name }) => {
